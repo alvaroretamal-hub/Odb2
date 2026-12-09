@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Carista Taos Pro · Diagnóstico y Coding VW</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #0f1c36 0%, #070b12 55%, #05070c 100%);
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+    .glass-card-elevated {
+      background: linear-gradient(145deg, rgba(22, 33, 58, 0.9), rgba(11, 17, 30, 0.92));
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.8);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .gauge-ring {
+      transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #090e1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 sm:pb-6">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500/25 to-cyan-500/10 border border-blue-400/35 flex items-center justify-center shrink-0 shadow-inner">
+          <i data-lucide="car-front" class="w-5 h-5 text-blue-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · PWA</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs mt-0.5">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
+            <span id="statusText" class="text-slate-400 truncate">Desconectado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnInstallPwa" title="Instalar en teléfono" class="px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition flex items-center gap-1">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">App</span>
+        </button>
+        <button id="btnDemo" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition">
+          Demo
+        </button>
+        <button id="btnConnect" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 active:scale-95 text-white flex items-center gap-1.5 transition shadow-lg shadow-blue-600/25">
+          <i data-lucide="bluetooth" class="w-4 h-4"></i>
+          <span id="btnConnectLabel">Conectar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="hidden sm:flex max-w-4xl mx-auto px-4 gap-2 border-t border-slate-800/60">
+      <button data-tab="live" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-blue-500 text-blue-400 flex items-center justify-center gap-2 transition">
+        <i data-lucide="gauge" class="w-4 h-4"></i>
+        <span>Panel Taos</span>
+      </button>
+      <button data-tab="vw" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>Desbloqueos Taos</span>
+      </button>
+      <button data-tab="console" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+        <i data-lucide="terminal" class="w-4 h-4"></i>
+        <span>Consola UDS</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- Web Bluetooth Compatibility Notice -->
+    <div id="bleWarning" class="hidden rounded-2xl p-3.5 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2.5">
+      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+      <div>
+        <strong>Web Bluetooth no disponible en este contexto.</strong> En Android usa <strong>Chrome</strong> sobre <span class="mono">https://</span> o <span class="mono">http://localhost</span>. En iPhone usa <strong>Bluefy</strong>. Activa <strong>Demo</strong> arriba para probar toda la app en vivo.
+      </div>
+    </div>
+
+    <!-- Low Voltage Warning Banner -->
+    <div id="lowVoltWarning" class="hidden rounded-2xl p-3.5 bg-red-500/15 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
+      <i data-lucide="battery-warning" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+      <div>
+        <strong>Voltaje bajo (&lt; 12.0 V):</strong> Riesgo al escribir codificación en ECUs. Enciende el motor o conecta un cargador estabilizado antes de aplicar cambios UDS.
+      </div>
+    </div>
+
+    <!-- Vehicle Banner (VW Taos) -->
+    <div class="glass-card-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shrink-0">
+          <span class="text-xs font-extrabold tracking-wider text-blue-400">VW</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-bold text-white">Volkswagen Taos</span>
+            <span id="vinBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800/90 text-slate-300 border border-slate-700">VIN: --</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnReadVin" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
+          Leer VIN
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE DATA & MULTI-MODULE DTCs -->
+    <section id="tab-live" class="tab-panel space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-blue-400"></i>
+          <span>Telemetría en Tiempo Real</span>
+        </h2>
+        <div class="flex items-center gap-2">
+          <button id="btnAutoPoll" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span id="autoPollLabel">Auto (2s): OFF</span>
+          </button>
+          <button id="btnReadOnce" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/25 border border-blue-500/40 text-blue-300 disabled:opacity-40 hover:bg-blue-600/35 transition">
+            Leer ahora
+          </button>
+        </div>
+      </div>
+
+      <!-- Radial Gauges (RPM & Speed) -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-center relative">
+          <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10" />
+            <circle id="rpmRing" class="gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="valRpm" class="text-lg sm:text-xl font-extrabold text-white mono">-- RPM</span>
+            <span class="text-[11px] text-slate-400">Motor (010C)</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-center relative">
+          <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10" />
+            <circle id="speedRing" class="gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="#06b6d4" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="valSpeed" class="text-lg sm:text-xl font-extrabold text-white mono">-- km/h</span>
+            <span class="text-[11px] text-slate-400">Velocidad (010D)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extended Taos KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Batería</span>
+            <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="valVolt" class="text-base sm:text-lg font-bold text-white mono">-- V</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">ATRV</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Boost Turbo</span>
+            <i data-lucide="wind" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <div id="valBoost" class="text-base sm:text-lg font-bold text-white mono">-- bar</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">MAP 010B</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Refrigerante</span>
+            <i data-lucide="thermometer" class="w-4 h-4 text-orange-400"></i>
+          </div>
+          <div id="valTemp" class="text-base sm:text-lg font-bold text-white mono">-- °C</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">PID 0105</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Acelerador</span>
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="valThrottle" class="text-base sm:text-lg font-bold text-white mono">-- %</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">PID 0111</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Carga Motor</span>
+            <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+          </div>
+          <div id="valLoad" class="text-base sm:text-lg font-bold text-white mono">-- %</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">PID 0104</div>
+        </div>
+      </div>
+
+      <!-- Live History Chart -->
+      <div class="glass-card rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-300">Historial RPM / Velocidad</span>
+          <span class="text-[11px] text-slate-500">Últimas 15 lecturas</span>
+        </div>
+        <div class="relative h-44">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- DTC & Multi-Module UDS Scan Section -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Diagnóstico y Fallas (DTC)</h3>
+            <p class="text-xs text-slate-400">Escaneo estándar (Motor) o multimódulo UDS (<span class="mono">19 02 AF</span>)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnScanAllModules" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 disabled:opacity-40 transition">
+              Escaneo Completo VW
+            </button>
+            <button id="btnReadDtc" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white disabled:opacity-40 transition">
+              Escanear (03)
+            </button>
+            <button id="btnClearDtc" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 disabled:opacity-40 transition">
+              Borrar (04)
+            </button>
+          </div>
+        </div>
+        <div id="dtcList" class="text-xs text-slate-400 bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 mono">
+          Conecta el Carista o activa el modo Demo para escanear fallas.
+        </div>
+        <div id="moduleScanGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOLKSWAGEN TAOS UNLOCKS / LONG CODING -->
+    <section id="tab-vw" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Configuración VW Taos (MQB)</h2>
+            <p class="text-xs text-slate-400">Selecciona generación, sesión UDS y Security Access</p>
+          </div>
+          <select id="vwPlatform" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-blue-500">
+            <option value="mqb">Taos 2021–2024 (MQB · Acceso estándar/SFD parcial)</option>
+            <option value="mqb_evo">Taos 2025+ Facelift (MQB Evo · Protección SFD2)</option>
+            <option value="pq">Otro VW PQ25/PQ35 (2006–2015)</option>
+          </select>
+        </div>
+
+        <div id="sfdNotice" class="hidden rounded-xl p-3 bg-red-500/10 border border-red-500/30 text-red-200 text-xs">
+          <strong>Protección SFD2 activa (Taos Facelift):</strong> Los módulos restringen escritura UDS sin token oficial de VW. Puedes leer módulos y hacer respaldos, pero la escritura devolverá rechazo de seguridad (<span class="mono">7F 2E 33</span>).
+        </div>
+
+        <!-- UDS Session Bar: Keep-Alive & Security Access -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <button id="btnKeepAlive" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
+              <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span id="keepAliveLabel">Keep-Alive (3E 00): OFF</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="secPinInput" type="text" value="31347" placeholder="PIN (ej. 31347)" class="w-24 px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white" />
+            <button id="btnSecurityAccess" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 disabled:opacity-40 transition">
+              Security 27
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="vwSearch" type="text" placeholder="Buscar desbloqueo (ej: acelerador, agujas, clima)..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button data-mod="all" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white shrink-0">Todos</button>
+          <button data-mod="17" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">17 · Digital Cockpit</button>
+          <button data-mod="09" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">09 · Luces / Confort</button>
+          <button data-mod="01" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">01/44 · Manejo</button>
+          <button data-mod="08" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">08 · Climatronic</button>
+          <button data-mod="5F" class="mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0">5F · MIB3</button>
+        </div>
+      </div>
+
+      <!-- Visual Long Coding Byte/Bit Editor -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
+              <span>Editor Visual Long Coding (Bytes y Bits)</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Carga la lectura de cualquier módulo o edita los bits directamente</p>
+          </div>
+          <span id="lcHeaderBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800 text-cyan-300 border border-slate-700">CAN 714</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="lcHexInput" type="text" value="07 A4 0A 00 00 00 00 00" class="flex-1 px-3 py-2 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white" />
+          <button id="btnParseLc" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white shrink-0">
+            Cargar Hex
+          </button>
+        </div>
+
+        <!-- Byte Selector -->
+        <div id="lcByteTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Bit Checkboxes -->
+        <div id="lcBitGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+          <div class="text-xs mono text-slate-300 truncate">
+            Nuevo: <span id="lcOutputHex" class="text-emerald-400 font-semibold">07 A4 0A 00 00 00 00 00</span>
+          </div>
+          <button id="btnApplyLc" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 transition shrink-0">
+            Escribir Long Coding (2E 06 00)
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Backup Log Box -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Respaldos Persistentes (<span id="backupCount">0</span>)</span>
+            </div>
+            <div id="backupStatus" class="text-xs text-slate-400 truncate mt-0.5 mono">Sin lecturas guardadas aún.</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnCopyBackup" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
+              Copiar
+            </button>
+            <button id="btnExportBackup" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300">
+              Exportar
+            </button>
+            <label class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">
+              Importar
+              <input id="inputImportBackup" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocks Grid -->
+      <div id="vwCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: ELM327 / UDS CONSOLE -->
+    <section id="tab-console" class="tab-panel hidden space-y-3">
+      <div class="flex flex-wrap gap-1.5">
+        <button data-cmd="ATZ" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ATZ</button>
+        <button data-cmd="ATRV" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ATRV</button>
+        <button data-cmd="ATDP" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ATDP</button>
+        <button data-cmd="0100" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">0100</button>
+        <button data-cmd="ATSH 714" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-blue-900/40 hover:bg-blue-900/60 border border-blue-700/50 text-blue-200">ATSH 714</button>
+        <button data-cmd="10 03" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-blue-900/40 hover:bg-blue-900/60 border border-blue-700/50 text-blue-200">10 03</button>
+        <button data-cmd="22 F1 90" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-blue-900/40 hover:bg-blue-900/60 border border-blue-700/50 text-blue-200">22 F1 90</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="consoleInput" type="text" placeholder="Ej: 010C, ATSH 714, 22 F1 87..." class="flex-1 px-3.5 py-2.5 rounded-xl text-sm mono bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-blue-500" />
+        <button id="btnSendConsole" disabled class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 transition">
+          Enviar
+        </button>
+      </div>
+
+      <div class="relative">
+        <div id="consoleLog" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 h-80 overflow-y-auto mono text-xs text-slate-300 whitespace-pre-wrap"></div>
+        <button id="btnClearLog" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex">
+    <button data-tab="live" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-blue-400">
+      <i data-lucide="gauge" class="w-5 h-5"></i>
+      <span>Panel Taos</span>
+    </button>
+    <button data-tab="vw" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span>Desbloqueos</span>
+    </button>
+    <button data-tab="console" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+      <i data-lucide="terminal" class="w-5 h-5"></i>
+      <span>Consola</span>
+    </button>
+  </nav>
+
+  <!-- In-page Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <h3 id="modalTitle" class="text-base font-bold text-white">Confirmar acción</h3>
+        <button id="modalClose" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="modalDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div id="modalEditWrap" class="hidden space-y-2">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Header CAN (ATSH)</label>
+        <input id="modalHeader" type="text" class="w-full px-3 py-2 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white" />
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Trama UDS (Hex)</label>
+        <input id="modalPayload" type="text" class="w-full px-3 py-2 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-amber-300" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="modalCancel" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">Cancelar</button>
+        <button id="modalConfirm" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">Ejecutar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    const SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb";
+    const NOTIFY_UUID  = "0000fff1-0000-1000-8000-00805f9b34fb";
+    const WRITE_UUID   = "0000fff2-0000-1000-8000-00805f9b34fb";
+    const BACKUP_STORAGE_KEY = "carista_taos_backups_v1";
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    const state = {
+      connected: false,
+      demoMode: false,
+      device: null,
+      writeChar: null,
+      notifyChar: null,
+      buffer: "",
+      resolvePrompt: null,
+      pollTimer: null,
+      keepAliveTimer: null,
+      activeTab: "live",
+      platform: "mqb",
+      moduleFilter: "all",
+      searchQuery: "",
+      backups: [],
+      vin: "",
+      lcBytes: [0x07, 0xA4, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00],
+      lcActiveByte: 0,
+      lcTargetHeader: "714",
+      historyLabels: [],
+      historyRpm: [],
+      historySpeed: []
+    };
+
+    const VW_MODULES = [
+      { id: "01", name: "01 · Motor (ECM)", header: "7E0" },
+      { id: "02", name: "02 · Transmisión", header: "7E1" },
+      { id: "03", name: "03 · ABS / Frenos", header: "713" },
+      { id: "09", name: "09 · Central Eléctrica", header: "70E" },
+      { id: "17", name: "17 · Digital Cockpit", header: "714" },
+      { id: "19", name: "19 · Gateway CAN", header: "710" },
+      { id: "44", name: "44 · Dirección Asistida", header: "712" },
+      { id: "5F", name: "5F · Infotainment MIB3", header: "773" }
+    ];
+
+    const TAOS_UNLOCKS = [
+      {
+        id: "taos_throttle",
+        title: "Respuesta Lineal del Acelerador",
+        mod: "01",
+        modName: "01/44 · Motor / Dirección",
+        header: "7E0",
+        desc: "Cambia la curva del pedal de 'Gradual' (por tiempo) a 'Directo/Lineal' para reducir el retardo inicial al acelerar.",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_Throttle_Response] [Valor_Directo]",
+        note: "En Taos MQB mejora notablemente la salida desde cero. Requiere capó abierto."
+      },
+      {
+        id: "staging",
+        title: "Barrido de Agujas (Staging)",
+        mod: "17",
+        modName: "17 · Digital Cockpit",
+        header: "714",
+        desc: "Al dar contacto, las agujas/indicadores del cuadro realizan un barrido completo de bienvenida.",
+        readCmd: "22 06 00",
+        writeHint: "2E 06 00 [LongCoding Byte 1 Bit 0]",
+        note: "En Digital Cockpit (17) se activa en Long Coding Byte 1 Bit 0 o adaptación Indicator Celebration."
+      },
+      {
+        id: "refuel_qty",
+        title: "Litros a Repostar en Tablero",
+        mod: "17",
+        modName: "17 · Digital Cockpit",
+        header: "714",
+        desc: "Agrega una pantalla en el cuadro que muestra exactamente cuántos litros faltan para llenar el tanque.",
+        readCmd: "22 06 00",
+        writeHint: "2E 06 00 [LongCoding Byte 10 Bit 4]",
+        note: "Muy útil en viajes largos; lee el nivel del flotador en múltiplos de 5 litros."
+      },
+      {
+        id: "ac_blower",
+        title: "Velocidad del Ventilador en AUTO",
+        mod: "08",
+        modName: "08 · Climatronic",
+        header: "746",
+        desc: "Muestra los LEDs/barras de velocidad del ventilador incluso cuando el Climatronic está en modo AUTO.",
+        readCmd: "22 06 00",
+        writeHint: "2E 06 00 [LongCoding Byte 11 Bit 6]",
+        note: "Disponible en Taos con Climatronic bizona."
+      },
+      {
+        id: "comfort_windows",
+        title: "Ventanillas Confort con Control",
+        mod: "09",
+        modName: "09 · Central Eléctrica (BCM)",
+        header: "70E",
+        desc: "Permite subir y bajar las 4 ventanas y techo panorámico manteniendo presionado el control remoto.",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_Confort] [Valor]",
+        note: "Requiere sesión extendida (10 03) y Security Access (31347 en MQB BCM)."
+      },
+      {
+        id: "cornering",
+        title: "Luces de Giro en Antinieblas",
+        mod: "09",
+        modName: "09 · Central Eléctrica (BCM)",
+        header: "70E",
+        desc: "Enciende el neblinero correspondiente al girar el volante o poner intermitente por debajo de 40 km/h.",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_Leuchte12NL_13NL] [Valor]",
+        note: "Requiere acceso de seguridad 31347 y canales Leuchte12NL / Leuchte13NL."
+      },
+      {
+        id: "auto_lock",
+        title: "Cierre Automático (> 15 km/h)",
+        mod: "09",
+        modName: "09 · Central Eléctrica (BCM)",
+        header: "70E",
+        desc: "Bloquea automáticamente las puertas al superar 15 km/h y desbloquea al apagar/abrir puerta.",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_AutoLock] [Valor]",
+        note: "Revisa primero en MIB3: Vehículo > Ajustes > Apertura y cierre."
+      },
+      {
+        id: "mirror_fold",
+        title: "Plegado Automático de Espejos",
+        mod: "09",
+        modName: "09 · Central Eléctrica / Puertas",
+        header: "70E",
+        desc: "Pliega los espejos retrovisores al cerrar la Taos desde el control remoto (versiones con espejos eléctricos).",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_Espejos] [Valor]",
+        note: "Solo funciona si tu Taos cuenta con espejos abatibles eléctricamente de fábrica."
+      },
+      {
+        id: "start_stop",
+        title: "Desactivar Start / Stop",
+        mod: "01",
+        modName: "19 · Gateway CAN",
+        header: "710",
+        desc: "Modifica el umbral de voltaje mínimo (12.1V) para inhibir el apagado automático del motor en semáforos.",
+        readCmd: "22 F1 87",
+        writeHint: "2E [DID_Voltaje_SS] [Valor]",
+        note: "En modelos MQB recientes (2021+) puede estar bloqueado por firmware o requerir módulo Gateway (19)."
+      },
+      {
+        id: "mib_logo",
+        title: "Logo de Inicio en Pantalla MIB3",
+        mod: "5F",
+        modName: "5F · Infotainment MIB3",
+        header: "773",
+        desc: "Cambia la animación de arranque de la pantalla central (ej. R-Line, GTI, VW estándar).",
+        readCmd: "22 06 00",
+        writeHint: "2E 06 00 [LongCoding Byte 18]",
+        note: "Requiere reiniciar la unidad MIB3 manteniendo pulsado el botón de encendido 10 segundos."
+      }
+    ];
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const btnConnect = document.getElementById("btnConnect");
+    const btnConnectLabel = document.getElementById("btnConnectLabel");
+    const btnDemo = document.getElementById("btnDemo");
+    const consoleLog = document.getElementById("consoleLog");
+    const toastEl = document.getElementById("toast");
+
+    const ctxChart = document.getElementById("telemetryChart").getContext("2d");
+    const telemetryChart = new Chart(ctxChart, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: "RPM (x100)",
+            data: [],
+            borderColor: "#3b82f6",
+            backgroundColor: "rgba(59, 130, 246, 0.15)",
+            borderWidth: 2,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 2
+          },
+          {
+            label: "km/h",
+            data: [],
+            borderColor: "#06b6d4",
+            backgroundColor: "rgba(6, 182, 212, 0.08)",
+            borderWidth: 2,
+            tension: 0.35,
+            fill: false,
+            pointRadius: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#94a3b8", boxWidth: 10, font: { size: 11 } } }
+        },
+        scales: {
+          x: { ticks: { color: "#64748b", font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.25)" } },
+          y: { beginAtZero: true, ticks: { color: "#64748b", font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.25)" } }
+        }
+      }
+    });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add("hidden"), 2800);
+    }
+
+    function appendLog(text) {
+      const time = new Date().toLocaleTimeString("es-CL", { hour12: false });
+      consoleLog.textContent += `[${time}] ${text}\n`;
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function setGauge(ringId, value, maxVal) {
+      const circumference = 314.16;
+      const pct = Math.max(0, Math.min(1, value / maxVal));
+      document.getElementById(ringId).style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
+    }
+
+    function setConnectedUI(isReady, label) {
+      state.connected = isReady;
+      statusDot.className = "w-2 h-2 rounded-full " + (isReady ? (state.demoMode ? "bg-amber-400" : "bg-emerald-400") : "bg-slate-500");
+      statusText.textContent = label;
+      btnConnectLabel.textContent = isReady && !state.demoMode ? "Desconectar" : "Conectar";
+
+      [
+        "btnAutoPoll", "btnReadOnce", "btnReadDtc", "btnClearDtc",
+        "btnScanAllModules", "btnSendConsole", "btnReadVin",
+        "btnKeepAlive", "btnSecurityAccess", "btnApplyLc"
+      ].forEach(id => {
+        document.getElementById(id).disabled = !isReady;
+      });
+    }
+
+    function loadBackups() {
+      try {
+        const raw = localStorage.getItem(BACKUP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.backups = parsed;
+        }
+      } catch {}
+      updateBackupUI();
+    }
+
+    function saveBackupEntry(entryObj) {
+      state.backups.unshift(entryObj);
+      try {
+        localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(state.backups.slice(0, 50)));
+      } catch {}
+      updateBackupUI();
+    }
+
+    function updateBackupUI() {
+      document.getElementById("backupCount").textContent = String(state.backups.length);
+      const statusEl = document.getElementById("backupStatus");
+      if (!state.backups.length) {
+        statusEl.textContent = "Sin lecturas guardadas aún. Haz clic en 'Leer / Backup' antes de editar.";
+      } else {
+        const latest = state.backups[0];
+        statusEl.textContent = `[${latest.time}] ${latest.module} (${latest.cmd}): ${latest.response}`;
+      }
+    }
+
+    function simulateCommand(cmd) {
+      const c = cmd.trim().toUpperCase();
+      if (c === "ATZ") return "ELM327 v1.5";
+      if (["ATE0", "ATL0", "ATS0", "ATH0", "ATSP0", "ATSP6"].includes(c) || c.startsWith("ATSH")) return "OK";
+      if (c === "ATDP") return "AUTO, ISO 15765-4 (CAN 11/500)";
+      if (c === "ATRV") return "12.7V";
+      if (c === "0100") return "4100BE3FA813";
+      if (c === "010C") {
+        const rpm = Math.floor(780 + Math.random() * 140);
+        return "410C" + Math.round(rpm * 4).toString(16).toUpperCase().padStart(4, "0");
+      }
+      if (c === "010D") {
+        const spd = Math.floor(Math.random() * 45);
+        return "410D" + spd.toString(16).toUpperCase().padStart(2, "0");
+      }
+      if (c === "0105") return "410582"; // 90 C
+      if (c === "0111") return "411126"; // ~15%
+      if (c === "010B") {
+        const kpa = Math.floor(102 + Math.random() * 65);
+        return "410B" + kpa.toString(16).toUpperCase().padStart(2, "0");
+      }
+      if (c === "0104") return "41043A"; // ~23%
+      if (c === "0902") return "4902013356575A5A5A35475A4B4D303030303031";
+      if (c === "03") return "4300";
+      if (c === "04") return "44";
+      if (c === "10 03" || c === "1003") return "50 03 00 32 00 C8";
+      if (c === "3E 00" || c === "3E00") return "7E 00";
+      if (c.startsWith("27")) return "67 01 4A 9C 12 0F";
+      if (c === "19 02 AF") return "59 02 FF";
+      if (c === "22 F1 90") return "62 F1 90 33 56 57 5A 5A 5A 35 47 5A 4B 4D 30 30 30 30 30 31";
+      if (c === "22 F1 87") return "62 F1 87 35 51 30 39 33 37 30 38 36 42 4B";
+      if (c === "22 06 00") return "62 06 00 07 A4 0A 00 00 00 00 00";
+      if (c.startsWith("2E")) {
+        return state.platform === "mqb_evo" ? "7F 2E 33 (SFD2 Security Denied)" : "6E 06 00 (Escrito OK)";
+      }
+      return "OK";
+    }
+
+    async function sendCommand(cmd, timeoutMs = 4500) {
+      appendLog(`> ${cmd}`);
+      if (state.demoMode) {
+        await new Promise(r => setTimeout(r, 80));
+        const res = simulateCommand(cmd);
+        appendLog(res);
+        return res;
+      }
+      if (!state.writeChar) throw new Error("No conectado");
+
+      state.buffer = "";
+      return new Promise(async (resolve, reject) => {
+        const timer = setTimeout(() => {
+          state.resolvePrompt = null;
+          const partial = state.buffer.trim();
+          appendLog(`[Timeout] ${partial}`);
+          resolve(partial || "TIMEOUT");
+        }, timeoutMs);
+
+        state.resolvePrompt = (raw) => {
+          clearTimeout(timer);
+          const clean = raw.replace(/>/g, "").trim();
+          appendLog(clean);
+          resolve(clean);
+        };
+
+        const data = new TextEncoder().encode(cmd.trim() + "\r");
+        try {
+          if (state.writeChar.properties.writeWithoutResponse) {
+            await state.writeChar.writeValueWithoutResponse(data);
+          } else {
+            await state.writeChar.writeValueWithResponse(data);
+          }
+        } catch (err) {
+          clearTimeout(timer);
+          state.resolvePrompt = null;
+          reject(err);
+        }
+      });
+    }
+
+    async function connectBLE() {
+      if (state.connected && !state.demoMode && state.device) {
+        state.device.gatt.disconnect();
+        setConnectedUI(false, "Desconectado");
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        document.getElementById("bleWarning").classList.remove("hidden");
+        showToast("Web Bluetooth no soportado aquí.");
+        return;
+      }
+
+      try {
+        state.demoMode = false;
+        btnDemo.classList.remove("border-amber-500", "text-amber-300");
+        statusText.textContent = "Buscando Carista...";
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [SERVICE_UUID, "0000ffe0-0000-1000-8000-00805f9b34fb"]
+        });
+
+        state.device = device;
+        device.addEventListener("gattserverdisconnected", () => {
+          stopAutoPoll();
+          stopKeepAlive();
+          setConnectedUI(false, "Desconectado");
+          showToast("Carista desconectado");
+        });
+
+        const server = await device.gatt.connect();
+        let service;
+        try {
+          service = await server.getPrimaryService(SERVICE_UUID);
+          state.notifyChar = await service.getCharacteristic(NOTIFY_UUID);
+          state.writeChar = await service.getCharacteristic(WRITE_UUID);
+        } catch {
+          const services = await server.getPrimaryServices();
+          for (const s of services) {
+            const chars = await s.getCharacteristics();
+            for (const c of chars) {
+              if (!state.notifyChar && (c.properties.notify || c.properties.indicate)) state.notifyChar = c;
+              if (!state.writeChar && (c.properties.write || c.properties.writeWithoutResponse)) state.writeChar = c;
+            }
+          }
+        }
+
+        if (!state.notifyChar || !state.writeChar) {
+          throw new Error("No se hallaron características GATT UART.");
+        }
+
+        await state.notifyChar.startNotifications();
+        state.notifyChar.addEventListener("characteristicvaluechanged", (e) => {
+          state.buffer += new TextDecoder().decode(e.target.value);
+          if (state.buffer.includes(">") && state.resolvePrompt) {
+            const cb = state.resolvePrompt;
+            state.resolvePrompt = null;
+            cb(state.buffer);
+          }
+        });
+
+        setConnectedUI(true, `Conectado: ${device.name || "Carista"}`);
+        for (const cmd of ["ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]) {
+          await sendCommand(cmd);
+        }
+        showToast("Carista conectado e inicializado");
+        await pollTelemetry();
+      } catch (err) {
+        setConnectedUI(false, "Desconectado");
+        appendLog("Error BLE: " + err.message);
+        showToast("Error: " + err.message);
+      }
+    }
+
+    async function pollTelemetry() {
+      if (!state.connected) return;
+      try {
+        const voltStr = await sendCommand("ATRV");
+        document.getElementById("valVolt").textContent = voltStr.includes("V") ? voltStr : `${voltStr} V`;
+        const vNum = parseFloat(voltStr);
+        document.getElementById("lowVoltWarning").classList.toggle("hidden", isNaN(vNum) || vNum >= 12.0);
+
+        let rpmVal = 0;
+        const rpmRaw = (await sendCommand("010C")).replace(/\s+/g, "");
+        const idxRpm = rpmRaw.indexOf("410C");
+        if (idxRpm !== -1 && rpmRaw.length >= idxRpm + 8) {
+          const a = parseInt(rpmRaw.slice(idxRpm + 4, idxRpm + 6), 16);
+          const b = parseInt(rpmRaw.slice(idxRpm + 6, idxRpm + 8), 16);
+          rpmVal = Math.round(((a * 256) + b) / 4);
+          document.getElementById("valRpm").textContent = `${rpmVal} RPM`;
+          setGauge("rpmRing", rpmVal, 7000);
+        }
+
+        let spdVal = 0;
+        const spdRaw = (await sendCommand("010D")).replace(/\s+/g, "");
+        const idxSpd = spdRaw.indexOf("410D");
+        if (idxSpd !== -1 && spdRaw.length >= idxSpd + 6) {
+          spdVal = parseInt(spdRaw.slice(idxSpd + 4, idxSpd + 6), 16);
+          document.getElementById("valSpeed").textContent = `${spdVal} km/h`;
+          setGauge("speedRing", spdVal, 240);
+        }
+
+        const mapRaw = (await sendCommand("010B")).replace(/\s+/g, "");
+        const idxMap = mapRaw.indexOf("410B");
+        if (idxMap !== -1 && mapRaw.length >= idxMap + 6) {
+          const kpa = parseInt(mapRaw.slice(idxMap + 4, idxMap + 6), 16);
+          const boostBar = Math.max(0, (kpa - 101) / 100);
+          document.getElementById("valBoost").textContent = `${boostBar.toFixed(2)} bar`;
+        }
+
+        const tmpRaw = (await sendCommand("0105")).replace(/\s+/g, "");
+        const idxTmp = tmpRaw.indexOf("4105");
+        if (idxTmp !== -1 && tmpRaw.length >= idxTmp + 6) {
+          const t = parseInt(tmpRaw.slice(idxTmp + 4, idxTmp + 6), 16) - 40;
+          document.getElementById("valTemp").textContent = `${t} °C`;
+        }
+
+        const thrRaw = (await sendCommand("0111")).replace(/\s+/g, "");
+        const idxThr = thrRaw.indexOf("4111");
+        if (idxThr !== -1 && thrRaw.length >= idxThr + 6) {
+          const p = Math.round((parseInt(thrRaw.slice(idxThr + 4, idxThr + 6), 16) * 100) / 255);
+          document.getElementById("valThrottle").textContent = `${p} %`;
+        }
+
+        const loadRaw = (await sendCommand("0104")).replace(/\s+/g, "");
+        const idxLoad = loadRaw.indexOf("4104");
+        if (idxLoad !== -1 && loadRaw.length >= idxLoad + 6) {
+          const ld = Math.round((parseInt(loadRaw.slice(idxLoad + 4, idxLoad + 6), 16) * 100) / 255);
+          document.getElementById("valLoad").textContent = `${ld} %`;
+        }
+
+        const label = new Date().toLocaleTimeString("es-CL", { hour12: false, minute: "2-digit", second: "2-digit" });
+        state.historyLabels.push(label);
+        state.historyRpm.push(Number((rpmVal / 100).toFixed(1)));
+        state.historySpeed.push(spdVal);
+        if (state.historyLabels.length > 15) {
+          state.historyLabels.shift();
+          state.historyRpm.shift();
+          state.historySpeed.shift();
+        }
+        telemetryChart.data.labels = state.historyLabels;
+        telemetryChart.data.datasets[0].data = state.historyRpm;
+        telemetryChart.data.datasets[1].data = state.historySpeed;
+        telemetryChart.update("none");
+      } catch (e) {
+        appendLog("Error leyendo telemetría: " + e.message);
+      }
+    }
+
+    function stopAutoPoll() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      document.getElementById("autoPollLabel").textContent = "Auto (2s): OFF";
+    }
+
+    function stopKeepAlive() {
+      if (state.keepAliveTimer) {
+        clearInterval(state.keepAliveTimer);
+        state.keepAliveTimer = null;
+      }
+      document.getElementById("keepAliveLabel").textContent = "Keep-Alive (3E 00): OFF";
+    }
+
+    function decodeDTCs(raw) {
+      const clean = raw.replace(/\s+/g, "").toUpperCase();
+      if (clean.includes("NODATA") || clean === "4300") return [];
+      const idx = clean.indexOf("43");
+      if (idx === -1) return [];
+      const hex = clean.slice(idx + 2);
+      const codes = [];
+      const prefixes = { "0": "P0", "1": "P1", "2": "P2", "3": "P3", "4": "C0", "5": "C1", "6": "C2", "7": "C3", "8": "B0", "9": "B1", "A": "B2", "B": "B3", "C": "U0", "D": "U1", "E": "U2", "F": "U3" };
+      for (let i = 0; i + 4 <= hex.length; i += 4) {
+        const chunk = hex.slice(i, i + 4);
+        if (chunk === "0000") continue;
+        codes.push((prefixes[chunk[0]] || "P0") + chunk.slice(1));
+      }
+      return codes;
+    }
+
+    function decodeVinHex(raw) {
+      const clean = raw.replace(/\s+/g, "").toUpperCase();
+      const idx = clean.indexOf("490201");
+      const start = idx !== -1 ? idx + 6 : (clean.indexOf("62F190") !== -1 ? clean.indexOf("62F190") + 6 : -1);
+      if (start === -1) return null;
+      const hex = clean.slice(start);
+      let vin = "";
+      for (let i = 0; i + 2 <= hex.length && vin.length < 17; i += 2) {
+        const code = parseInt(hex.slice(i, i + 2), 16);
+        if (code >= 48 && code <= 90) vin += String.fromCharCode(code);
+      }
+      return vin.length >= 10 ? vin : null;
+    }
+
+    // Long Coding Visual Editor
+    function parseLcHex(hexStr) {
+      const tokens = hexStr.trim().replace(/[^0-9A-Fa-f]/g, " ").trim().split(/\s+/).filter(Boolean);
+      const bytes = [];
+      tokens.forEach(tok => {
+        for (let i = 0; i < tok.length; i += 2) {
+          const pair = tok.slice(i, i + 2);
+          if (pair.length === 2) bytes.push(parseInt(pair, 16));
+        }
+      });
+      if (bytes.length) {
+        state.lcBytes = bytes;
+        if (state.lcActiveByte >= bytes.length) state.lcActiveByte = 0;
+      }
+      renderLongCodingEditor();
+    }
+
+    function renderLongCodingEditor() {
+      const byteTabs = document.getElementById("lcByteTabs");
+      const bitGrid = document.getElementById("lcBitGrid");
+      const hexOut = state.lcBytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+
+      document.getElementById("lcOutputHex").textContent = hexOut;
+      document.getElementById("lcHexInput").value = hexOut;
+      document.getElementById("lcHeaderBadge").textContent = `CAN ${state.lcTargetHeader}`;
+
+      byteTabs.innerHTML = state.lcBytes.map((b, idx) => {
+        const active = idx === state.lcActiveByte;
+        const hex = b.toString(16).toUpperCase().padStart(2, "0");
+        return `<button data-byte="${idx}" class="lc-byte-btn px-2.5 py-1.5 rounded-xl text-xs mono shrink-0 border transition ${
+          active ? "bg-cyan-600/25 border-cyan-400 text-cyan-200 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
+        }">B${idx}: ${hex}</button>`;
+      }).join("");
+
+      byteTabs.querySelectorAll(".lc-byte-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.lcActiveByte = parseInt(btn.dataset.byte, 10);
+          renderLongCodingEditor();
+        });
+      });
+
+      const currentVal = state.lcBytes[state.lcActiveByte] || 0;
+      let bitsHtml = "";
+      for (let bit = 7; bit >= 0; bit--) {
+        const checked = ((currentVal >> bit) & 1) === 1;
+        bitsHtml += `
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border cursor-pointer transition ${
+            checked ? "bg-blue-600/20 border-blue-500/50 text-white" : "bg-slate-900/80 border-slate-800 text-slate-400"
+          }">
+            <span class="text-xs mono font-semibold">Bit ${bit}</span>
+            <input type="checkbox" data-bit="${bit}" class="lc-bit-chk accent-blue-500 w-4 h-4" ${checked ? "checked" : ""} />
+          </label>
+        `;
+      }
+      bitGrid.innerHTML = bitsHtml;
+
+      bitGrid.querySelectorAll(".lc-bit-chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          const bit = parseInt(chk.dataset.bit, 10);
+          if (chk.checked) {
+            state.lcBytes[state.lcActiveByte] |= (1 << bit);
+          } else {
+            state.lcBytes[state.lcActiveByte] &= ~(1 << bit);
+          }
+          renderLongCodingEditor();
+        });
+      });
+    }
+
+    function openModal({ title, desc, showEdit = false, header = "", payload = "", onConfirm }) {
+      const overlay = document.getElementById("modalOverlay");
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").textContent = desc;
+      const editWrap = document.getElementById("modalEditWrap");
+      if (showEdit) {
+        editWrap.classList.remove("hidden");
+        document.getElementById("modalHeader").value = header;
+        document.getElementById("modalPayload").value = payload;
+      } else {
+        editWrap.classList.add("hidden");
+      }
+      overlay.classList.remove("hidden");
+
+      const close = () => overlay.classList.add("hidden");
+      document.getElementById("modalClose").onclick = close;
+      document.getElementById("modalCancel").onclick = close;
+      document.getElementById("modalConfirm").onclick = async () => {
+        const h = document.getElementById("modalHeader").value;
+        const p = document.getElementById("modalPayload").value;
+        close();
+        await onConfirm({ header: h, payload: p });
+      };
+    }
+
+    function renderVwCards() {
+      const container = document.getElementById("vwCards");
+      const q = state.searchQuery.toLowerCase();
+      const items = TAOS_UNLOCKS.filter(u => {
+        const modOk = state.moduleFilter === "all" || u.mod === state.moduleFilter;
+        const textOk = !q || u.title.toLowerCase().includes(q) || u.desc.toLowerCase().includes(q) || u.modName.toLowerCase().includes(q);
+        return modOk && textOk;
+      });
+
+      if (!items.length) {
+        container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">No se encontraron desbloqueos para "${state.searchQuery}".</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(u => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-blue-500/40 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-600/20 text-blue-300 border border-blue-500/30">${u.modName}</span>
+              <span class="text-[11px] mono text-slate-400">CAN ${u.header}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">${u.title}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${u.desc}</p>
+            <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">${u.note}</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button data-action="backup" data-id="${u.id}" class="vw-action flex-1 py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+              Leer / Backup
+            </button>
+            <button data-action="write" data-id="${u.id}" class="vw-action flex-1 py-2.5 px-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">
+              Enviar UDS
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".vw-action").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!state.connected) {
+            showToast("Conecta el Carista o activa el modo Demo primero.");
+            return;
+          }
+          const item = TAOS_UNLOCKS.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+
+          if (btn.dataset.action === "backup") {
+            await sendCommand("ATSP6");
+            await sendCommand(`ATSH ${item.header}`);
+            await sendCommand("10 03");
+            const res = await sendCommand(item.readCmd);
+            saveBackupEntry({
+              time: new Date().toLocaleTimeString("es-CL", { hour12: false }),
+              vin: state.vin || "Taos",
+              module: item.modName,
+              header: item.header,
+              cmd: item.readCmd,
+              response: res
+            });
+
+            // If 22 06 00, auto-load into Long Coding visual editor
+            const clean = res.replace(/\s+/g, "").toUpperCase();
+            const idx = clean.indexOf("620600");
+            if (idx !== -1 && clean.length > idx + 6) {
+              state.lcTargetHeader = item.header;
+              parseLcHex(clean.slice(idx + 6));
+              showToast("Backup guardado y cargado en el Editor Long Coding");
+            } else {
+              showToast("Lectura guardada en respaldo");
+            }
+          } else {
+            openModal({
+              title: `Coding UDS · ${item.title}`,
+              desc: `Se enviará una trama UDS al módulo ${item.modName}. Haz primero un Backup y reemplaza los corchetes con los bytes hex exactos de tu Taos.`,
+              showEdit: true,
+              header: item.header,
+              payload: item.writeHint,
+              onConfirm: async ({ header, payload }) => {
+                if (payload.includes("[") || payload.includes("]")) {
+                  showToast("Reemplaza la plantilla entre corchetes por bytes hex reales.");
+                  return;
+                }
+                await sendCommand("ATSP6");
+                await sendCommand(`ATSH ${header}`);
+                await sendCommand("10 03");
+                const res = await sendCommand(payload);
+                showToast(`Respuesta ECU: ${res}`);
+              }
+            });
+          }
+        });
+      });
+    }
+
+    function switchTab(target) {
+      state.activeTab = target;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle("border-blue-500", active);
+        b.classList.toggle("text-blue-400", active);
+        b.classList.toggle("border-transparent", !active);
+        b.classList.toggle("text-slate-400", !active);
+      });
+      document.querySelectorAll(".tab-btn-mobile").forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle("text-blue-400", active);
+        b.classList.toggle("text-slate-400", !active);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("hidden", p.id !== `tab-${target}`);
+      });
+    }
+
+    // Event Listeners
+    btnConnect.addEventListener("click", connectBLE);
+
+    btnDemo.addEventListener("click", () => {
+      if (state.demoMode) {
+        stopAutoPoll();
+        stopKeepAlive();
+        state.demoMode = false;
+        btnDemo.classList.remove("border-amber-500", "text-amber-300");
+        setConnectedUI(false, "Desconectado");
+        state.vin = "";
+        document.getElementById("vinBadge").textContent = "VIN: --";
+        showToast("Modo Demo desactivado");
+      } else {
+        state.demoMode = true;
+        btnDemo.classList.add("border-amber-500", "text-amber-300");
+        setConnectedUI(true, "Modo Demo (VW Taos)");
+        state.vin = "3VWZZZ5GZKM000001";
+        document.getElementById("vinBadge").textContent = `VIN: ${state.vin}`;
+        showToast("Modo Demo activado");
+        pollTelemetry();
+      }
+    });
+
+    document.getElementById("btnInstallPwa").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        openModal({
+          title: "Instalar en tu teléfono (PWA)",
+          desc: "En Android (Chrome): toca el menú ⋮ arriba a la derecha y elige 'Instalar aplicación' o 'Agregar a la pantalla principal'. En iPhone (Bluefy/Safari): toca Compartir y 'Agregar a inicio'.",
+          onConfirm: async () => {}
+        });
+      }
+    });
+
+    document.querySelectorAll(".tab-btn, .tab-btn-mobile").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnReadVin").addEventListener("click", async () => {
+      const raw = await sendCommand("0902");
+      const vin = decodeVinHex(raw);
+      if (vin) state.vin = vin;
+      document.getElementById("vinBadge").textContent = vin ? `VIN: ${vin}` : "VIN: no disponible";
+      showToast(vin ? "VIN leído correctamente" : "No se pudo decodificar el VIN");
+    });
+
+    document.getElementById("btnReadOnce").addEventListener("click", pollTelemetry);
+
+    document.getElementById("btnAutoPoll").addEventListener("click", () => {
+      if (state.pollTimer) {
+        stopAutoPoll();
+      } else {
+        pollTelemetry();
+        state.pollTimer = setInterval(pollTelemetry, 2000);
+        document.getElementById("autoPollLabel").textContent = "Auto (2s): ON";
+      }
+    });
+
+    document.getElementById("btnScanAllModules").addEventListener("click", async () => {
+      const grid = document.getElementById("moduleScanGrid");
+      grid.classList.remove("hidden");
+      grid.innerHTML = `<div class="col-span-full text-xs text-blue-300 mono">Escaneando módulos VW Taos...</div>`;
+      await sendCommand("ATSP6");
+
+      const results = [];
+      for (const m of VW_MODULES) {
+        await sendCommand(`ATSH ${m.header}`);
+        const res = await sendCommand("19 02 AF");
+        const clean = res.replace(/\s+/g, "").toUpperCase();
+        const ok = clean.includes("5902FF") || clean === "5902";
+        results.push({ name: m.name, header: m.header, status: ok ? "Sin fallas" : res, clean: ok });
+      }
+
+      grid.innerHTML = results.map(r => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+          <span class="font-medium text-slate-200 truncate">${r.name}</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] mono shrink-0 ${r.clean ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}">${r.status}</span>
+        </div>
+      `).join("");
+      showToast("Escaneo multimódulo finalizado");
+    });
+
+    document.getElementById("btnReadDtc").addEventListener("click", async () => {
+      await sendCommand("ATSH 7DF");
+      const raw = await sendCommand("03");
+      const codes = decodeDTCs(raw);
+      document.getElementById("dtcList").textContent = codes.length
+        ? `Fallas encontradas (${codes.length}): ${codes.join(", ")}`
+        : "Sin códigos de falla almacenados (0 DTCs).";
+    });
+
+    document.getElementById("btnClearDtc").addEventListener("click", () => {
+      openModal({
+        title: "Borrar códigos de falla (Modo 04)",
+        desc: "Esto apagará la luz Check Engine y borrará los códigos de falla almacenados en la ECU del motor. ¿Deseas continuar?",
+        onConfirm: async () => {
+          const res = await sendCommand("04");
+          document.getElementById("dtcList").textContent = `Comando 04 enviado -> ${res}`;
+          showToast("Códigos borrados");
+        }
+      });
+    });
+
+    document.getElementById("vwPlatform").addEventListener("change", (e) => {
+      state.platform = e.target.value;
+      document.getElementById("sfdNotice").classList.toggle("hidden", state.platform !== "mqb_evo");
+    });
+
+    document.getElementById("btnKeepAlive").addEventListener("click", () => {
+      if (state.keepAliveTimer) {
+        stopKeepAlive();
+        showToast("Keep-Alive detenido");
+      } else {
+        sendCommand("3E 00");
+        state.keepAliveTimer = setInterval(() => sendCommand("3E 00"), 2000);
+        document.getElementById("keepAliveLabel").textContent = "Keep-Alive (3E 00): ON";
+        showToast("Sesión UDS activa (3E 00)");
+      }
+    });
+
+    document.getElementById("btnSecurityAccess").addEventListener("click", async () => {
+      const pin = document.getElementById("secPinInput").value.trim() || "31347";
+      await sendCommand("ATSP6");
+      await sendCommand(`ATSH ${state.lcTargetHeader}`);
+      await sendCommand("10 03");
+      const seed = await sendCommand("27 01");
+      showToast(`Seed ECU (${pin}): ${seed}`);
+    });
+
+    document.getElementById("btnParseLc").addEventListener("click", () => {
+      parseLcHex(document.getElementById("lcHexInput").value);
+      showToast("Bytes cargados en el editor");
+    });
+
+    document.getElementById("btnApplyLc").addEventListener("click", () => {
+      const hex = state.lcBytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+      openModal({
+        title: "Escribir Long Coding (2E 06 00)",
+        desc: `Se escribirá el nuevo Long Coding en el módulo CAN ${state.lcTargetHeader}. Verifica haber guardado un respaldo antes.`,
+        showEdit: true,
+        header: state.lcTargetHeader,
+        payload: `2E 06 00 ${hex}`,
+        onConfirm: async ({ header, payload }) => {
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${header}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(payload);
+          showToast(`Respuesta ECU: ${res}`);
+        }
+      });
+    });
+
+    document.getElementById("vwSearch").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderVwCards();
+    });
+
+    document.querySelectorAll(".mod-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.moduleFilter = btn.dataset.mod;
+        document.querySelectorAll(".mod-filter").forEach(b => {
+          const active = b.dataset.mod === state.moduleFilter;
+          b.className = active
+            ? "mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white shrink-0"
+            : "mod-filter px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0";
+        });
+        renderVwCards();
+      });
+    });
+
+    document.getElementById("btnCopyBackup").addEventListener("click", () => {
+      const text = state.backups.length ? JSON.stringify(state.backups, null, 2) : document.getElementById("backupStatus").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Respaldo copiado"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Respaldo copiado");
+      }
+    });
+
+    document.getElementById("btnExportBackup").addEventListener("click", () => {
+      if (!state.backups.length) {
+        showToast("No hay respaldos para exportar aún.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(state.backups, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `taos_backup_${state.vin || "obd"}.json`;
+      a.click();
+      showToast("Archivo JSON descargado");
+    });
+
+    document.getElementById("inputImportBackup").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            state.backups = data;
+            try { localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(data)); } catch {}
+            updateBackupUI();
+            showToast(`Importados ${data.length} respaldos`);
+          }
+        } catch {
+          showToast("Archivo JSON inválido");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.querySelectorAll(".quick-cmd").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("consoleInput").value = btn.dataset.cmd;
+      });
+    });
+
+    document.getElementById("btnSendConsole").addEventListener("click", async () => {
+      const inp = document.getElementById("consoleInput");
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = "";
+      await sendCommand(cmd);
+    });
+
+    document.getElementById("consoleInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !document.getElementById("btnSendConsole").disabled) {
+        document.getElementById("btnSendConsole").click();
+      }
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      consoleLog.textContent = "";
+    });
+
+    if (!navigator.bluetooth) {
+      document.getElementById("bleWarning").classList.remove("hidden");
+    }
+    loadBackups();
+    renderLongCodingEditor();
+    renderVwCards();
+    lucide.createIcons();
+  </script>
+  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js"); }</script>
+</body>
+</html>
