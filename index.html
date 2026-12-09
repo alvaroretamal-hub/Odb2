@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Taos Pro · Diagnóstico y Coding VW</title>
+  <title>Carista Taos Pro · Diagnóstico, HUD y Coding VW</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -40,6 +40,9 @@
     .gauge-ring {
       transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .hud-mirror {
+      transform: scaleY(-1);
+    }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #090e1a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -57,7 +60,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
-            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · PWA</span>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · PRO</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
@@ -87,6 +90,10 @@
         <i data-lucide="gauge" class="w-4 h-4"></i>
         <span>Panel Taos</span>
       </button>
+      <button data-tab="hud" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+        <i data-lucide="navigation" class="w-4 h-4"></i>
+        <span>Modo HUD</span>
+      </button>
       <button data-tab="vw" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
         <i data-lucide="sparkles" class="w-4 h-4"></i>
         <span>Desbloqueos Taos</span>
@@ -107,6 +114,17 @@
       <div>
         <strong>Web Bluetooth no disponible en este contexto.</strong> En Android usa <strong>Chrome</strong> sobre <span class="mono">https://</span> o <span class="mono">http://localhost</span>. En iPhone usa <strong>Bluefy</strong>. Activa <strong>Demo</strong> arriba para probar toda la app en vivo.
       </div>
+    </div>
+
+    <!-- Quick Reconnect Banner (if previously paired Carista found via getDevices) -->
+    <div id="reconnectBanner" class="hidden rounded-2xl p-3 bg-blue-500/10 border border-blue-500/30 text-blue-200 text-xs flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="bluetooth-searching" class="w-4 h-4 text-blue-400 shrink-0"></i>
+        <span id="reconnectLabel" class="truncate">Adaptador Carista guardado listo.</span>
+      </div>
+      <button id="btnQuickReconnect" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shrink-0">
+        Reconectar
+      </button>
     </div>
 
     <!-- Low Voltage Warning Banner -->
@@ -138,14 +156,21 @@
       </div>
     </div>
 
-    <!-- TAB 1: LIVE DATA & MULTI-MODULE DTCs -->
+    <!-- TAB 1: LIVE DATA, CSV LOGGER & MULTI-MODULE DTCs -->
     <section id="tab-live" class="tab-panel space-y-4">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
           <i data-lucide="activity" class="w-4 h-4 text-blue-400"></i>
           <span>Telemetría en Tiempo Real</span>
         </h2>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnRecordCsv" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
+            <span id="recDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="recLabel">Grabar CSV</span>
+          </button>
+          <button id="btnDownloadCsv" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 disabled:opacity-40 transition">
+            CSV (0)
+          </button>
           <button id="btnAutoPoll" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span id="autoPollLabel">Auto (2s): OFF</span>
@@ -266,7 +291,61 @@
       </div>
     </section>
 
-    <!-- TAB 2: VOLKSWAGEN TAOS UNLOCKS / LONG CODING -->
+    <!-- TAB 2: MODO HUD (NIGHT DRIVING / WINDSHIELD REFLECTION) -->
+    <section id="tab-hud" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+          <i data-lucide="navigation" class="w-4 h-4 text-cyan-400"></i>
+          <span>Modo Conducción / HUD Nocturno</span>
+        </h2>
+        <div class="flex items-center gap-2">
+          <button id="btnHudMirror" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            Espejo Parabrisas: OFF
+          </button>
+          <button id="btnHudFullscreen" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 transition">
+            Pantalla Completa
+          </button>
+        </div>
+      </div>
+
+      <div id="hudContainer" class="glass-card-elevated rounded-3xl p-6 space-y-6 transition-transform">
+        <div class="text-center space-y-1">
+          <div id="hudSpeed" class="text-6xl sm:text-7xl font-black tracking-tight text-cyan-300 mono">--</div>
+          <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold">km/h</div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs mono text-slate-300">
+            <span>RPM</span>
+            <span id="hudRpm" class="font-bold text-blue-300">-- RPM</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="hudRpmBar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-rose-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-center">
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">Boost</div>
+            <div id="hudBoost" class="text-sm sm:text-base font-bold text-white mono">-- bar</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">Agua</div>
+            <div id="hudTemp" class="text-sm sm:text-base font-bold text-white mono">-- °C</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">Pedal</div>
+            <div id="hudThrottle" class="text-sm sm:text-base font-bold text-white mono">-- %</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">Batería</div>
+            <div id="hudVolt" class="text-sm sm:text-base font-bold text-emerald-300 mono">-- V</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VOLKSWAGEN TAOS UNLOCKS / LONG CODING -->
     <section id="tab-vw" class="tab-panel hidden space-y-4">
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -285,12 +364,15 @@
           <strong>Protección SFD2 activa (Taos Facelift):</strong> Los módulos restringen escritura UDS sin token oficial de VW. Puedes leer módulos y hacer respaldos, pero la escritura devolverá rechazo de seguridad (<span class="mono">7F 2E 33</span>).
         </div>
 
-        <!-- UDS Session Bar: Keep-Alive & Security Access -->
+        <!-- UDS Session Bar: Keep-Alive, Security Access & Full Backup -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="btnKeepAlive" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
               <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-rose-400"></i>
               <span id="keepAliveLabel">Keep-Alive (3E 00): OFF</span>
+            </button>
+            <button id="btnFullBackup" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 disabled:opacity-40 transition">
+              Backup Completo Taos
             </button>
           </div>
           <div class="flex items-center gap-1.5">
@@ -317,7 +399,7 @@
         </div>
       </div>
 
-      <!-- Visual Long Coding Byte/Bit Editor -->
+      <!-- Visual Long Coding Byte/Bit Editor with Taos Labels -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -325,7 +407,7 @@
               <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
               <span>Editor Visual Long Coding (Bytes y Bits)</span>
             </h3>
-            <p class="text-[11px] text-slate-400">Carga la lectura de cualquier módulo o edita los bits directamente</p>
+            <p class="text-[11px] text-slate-400">Etiquetas automáticas para funciones conocidas de VW Taos</p>
           </div>
           <span id="lcHeaderBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800 text-cyan-300 border border-slate-700">CAN 714</span>
         </div>
@@ -337,10 +419,7 @@
           </button>
         </div>
 
-        <!-- Byte Selector -->
         <div id="lcByteTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
-
-        <!-- Bit Checkboxes -->
         <div id="lcBitGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
@@ -382,7 +461,7 @@
       <div id="vwCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 3: ELM327 / UDS CONSOLE -->
+    <!-- TAB 4: ELM327 / UDS CONSOLE -->
     <section id="tab-console" class="tab-panel hidden space-y-3">
       <div class="flex flex-wrap gap-1.5">
         <button data-cmd="ATZ" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ATZ</button>
@@ -415,11 +494,15 @@
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex">
     <button data-tab="live" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-blue-400">
       <i data-lucide="gauge" class="w-5 h-5"></i>
-      <span>Panel Taos</span>
+      <span>Panel</span>
+    </button>
+    <button data-tab="hud" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+      <i data-lucide="navigation" class="w-5 h-5"></i>
+      <span>HUD</span>
     </button>
     <button data-tab="vw" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
       <i data-lucide="sparkles" class="w-5 h-5"></i>
-      <span>Desbloqueos</span>
+      <span>Coding</span>
     </button>
     <button data-tab="console" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
       <i data-lucide="terminal" class="w-5 h-5"></i>
@@ -469,12 +552,16 @@
       connected: false,
       demoMode: false,
       device: null,
+      savedDevice: null,
       writeChar: null,
       notifyChar: null,
       buffer: "",
       resolvePrompt: null,
       pollTimer: null,
       keepAliveTimer: null,
+      recordingCsv: false,
+      csvRows: [],
+      hudMirror: false,
       activeTab: "live",
       platform: "mqb",
       moduleFilter: "all",
@@ -489,15 +576,27 @@
       historySpeed: []
     };
 
+    const TAOS_BIT_LABELS = {
+      "714": {
+        "0-2": "Aviso cinturón",
+        "1-0": "Barrido agujas (Staging)",
+        "10-4": "Litros a repostar"
+      },
+      "746": {
+        "11-6": "Ventilador en AUTO"
+      }
+    };
+
     const VW_MODULES = [
-      { id: "01", name: "01 · Motor (ECM)", header: "7E0" },
-      { id: "02", name: "02 · Transmisión", header: "7E1" },
-      { id: "03", name: "03 · ABS / Frenos", header: "713" },
-      { id: "09", name: "09 · Central Eléctrica", header: "70E" },
-      { id: "17", name: "17 · Digital Cockpit", header: "714" },
-      { id: "19", name: "19 · Gateway CAN", header: "710" },
-      { id: "44", name: "44 · Dirección Asistida", header: "712" },
-      { id: "5F", name: "5F · Infotainment MIB3", header: "773" }
+      { id: "01", name: "01 · Motor (ECM)", header: "7E0", backupCmd: "22 F1 87" },
+      { id: "02", name: "02 · Transmisión", header: "7E1", backupCmd: "22 F1 87" },
+      { id: "03", name: "03 · ABS / Frenos", header: "713", backupCmd: "22 06 00" },
+      { id: "08", name: "08 · Climatronic", header: "746", backupCmd: "22 06 00" },
+      { id: "09", name: "09 · Central Eléctrica", header: "70E", backupCmd: "22 F1 87" },
+      { id: "17", name: "17 · Digital Cockpit", header: "714", backupCmd: "22 06 00" },
+      { id: "19", name: "19 · Gateway CAN", header: "710", backupCmd: "22 F1 87" },
+      { id: "44", name: "44 · Dirección Asistida", header: "712", backupCmd: "22 06 00" },
+      { id: "5F", name: "5F · Infotainment MIB3", header: "773", backupCmd: "22 06 00" }
     ];
 
     const TAOS_UNLOCKS = [
@@ -690,7 +789,8 @@
       [
         "btnAutoPoll", "btnReadOnce", "btnReadDtc", "btnClearDtc",
         "btnScanAllModules", "btnSendConsole", "btnReadVin",
-        "btnKeepAlive", "btnSecurityAccess", "btnApplyLc"
+        "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
+        "btnRecordCsv", "btnFullBackup"
       ].forEach(id => {
         document.getElementById(id).disabled = !isReady;
       });
@@ -710,7 +810,7 @@
     function saveBackupEntry(entryObj) {
       state.backups.unshift(entryObj);
       try {
-        localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(state.backups.slice(0, 50)));
+        localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(state.backups.slice(0, 60)));
       } catch {}
       updateBackupUI();
     }
@@ -734,20 +834,20 @@
       if (c === "ATRV") return "12.7V";
       if (c === "0100") return "4100BE3FA813";
       if (c === "010C") {
-        const rpm = Math.floor(780 + Math.random() * 140);
+        const rpm = Math.floor(780 + Math.random() * 650);
         return "410C" + Math.round(rpm * 4).toString(16).toUpperCase().padStart(4, "0");
       }
       if (c === "010D") {
-        const spd = Math.floor(Math.random() * 45);
+        const spd = Math.floor(Math.random() * 75);
         return "410D" + spd.toString(16).toUpperCase().padStart(2, "0");
       }
-      if (c === "0105") return "410582"; // 90 C
-      if (c === "0111") return "411126"; // ~15%
+      if (c === "0105") return "410582";
+      if (c === "0111") return "411126";
       if (c === "010B") {
-        const kpa = Math.floor(102 + Math.random() * 65);
+        const kpa = Math.floor(102 + Math.random() * 85);
         return "410B" + kpa.toString(16).toUpperCase().padStart(2, "0");
       }
-      if (c === "0104") return "41043A"; // ~23%
+      if (c === "0104") return "41043A";
       if (c === "0902") return "4902013356575A5A5A35475A4B4D303030303031";
       if (c === "03") return "4300";
       if (c === "04") return "44";
@@ -767,7 +867,7 @@
     async function sendCommand(cmd, timeoutMs = 4500) {
       appendLog(`> ${cmd}`);
       if (state.demoMode) {
-        await new Promise(r => setTimeout(r, 80));
+        await new Promise(r => setTimeout(r, 75));
         const res = simulateCommand(cmd);
         appendLog(res);
         return res;
@@ -805,6 +905,55 @@
       });
     }
 
+    async function connectDeviceGatt(device) {
+      state.device = device;
+      device.addEventListener("gattserverdisconnected", () => {
+        stopAutoPoll();
+        stopKeepAlive();
+        setConnectedUI(false, "Desconectado");
+        showToast("Carista desconectado");
+      });
+
+      const server = await device.gatt.connect();
+      let service;
+      try {
+        service = await server.getPrimaryService(SERVICE_UUID);
+        state.notifyChar = await service.getCharacteristic(NOTIFY_UUID);
+        state.writeChar = await service.getCharacteristic(WRITE_UUID);
+      } catch {
+        const services = await server.getPrimaryServices();
+        for (const s of services) {
+          const chars = await s.getCharacteristics();
+          for (const c of chars) {
+            if (!state.notifyChar && (c.properties.notify || c.properties.indicate)) state.notifyChar = c;
+            if (!state.writeChar && (c.properties.write || c.properties.writeWithoutResponse)) state.writeChar = c;
+          }
+        }
+      }
+
+      if (!state.notifyChar || !state.writeChar) {
+        throw new Error("No se hallaron características GATT UART.");
+      }
+
+      await state.notifyChar.startNotifications();
+      state.notifyChar.addEventListener("characteristicvaluechanged", (e) => {
+        state.buffer += new TextDecoder().decode(e.target.value);
+        if (state.buffer.includes(">") && state.resolvePrompt) {
+          const cb = state.resolvePrompt;
+          state.resolvePrompt = null;
+          cb(state.buffer);
+        }
+      });
+
+      document.getElementById("reconnectBanner").classList.add("hidden");
+      setConnectedUI(true, `Conectado: ${device.name || "Carista"}`);
+      for (const cmd of ["ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]) {
+        await sendCommand(cmd);
+      }
+      showToast("Carista conectado e inicializado");
+      await pollTelemetry();
+    }
+
     async function connectBLE() {
       if (state.connected && !state.demoMode && state.device) {
         state.device.gatt.disconnect();
@@ -826,52 +975,7 @@
           acceptAllDevices: true,
           optionalServices: [SERVICE_UUID, "0000ffe0-0000-1000-8000-00805f9b34fb"]
         });
-
-        state.device = device;
-        device.addEventListener("gattserverdisconnected", () => {
-          stopAutoPoll();
-          stopKeepAlive();
-          setConnectedUI(false, "Desconectado");
-          showToast("Carista desconectado");
-        });
-
-        const server = await device.gatt.connect();
-        let service;
-        try {
-          service = await server.getPrimaryService(SERVICE_UUID);
-          state.notifyChar = await service.getCharacteristic(NOTIFY_UUID);
-          state.writeChar = await service.getCharacteristic(WRITE_UUID);
-        } catch {
-          const services = await server.getPrimaryServices();
-          for (const s of services) {
-            const chars = await s.getCharacteristics();
-            for (const c of chars) {
-              if (!state.notifyChar && (c.properties.notify || c.properties.indicate)) state.notifyChar = c;
-              if (!state.writeChar && (c.properties.write || c.properties.writeWithoutResponse)) state.writeChar = c;
-            }
-          }
-        }
-
-        if (!state.notifyChar || !state.writeChar) {
-          throw new Error("No se hallaron características GATT UART.");
-        }
-
-        await state.notifyChar.startNotifications();
-        state.notifyChar.addEventListener("characteristicvaluechanged", (e) => {
-          state.buffer += new TextDecoder().decode(e.target.value);
-          if (state.buffer.includes(">") && state.resolvePrompt) {
-            const cb = state.resolvePrompt;
-            state.resolvePrompt = null;
-            cb(state.buffer);
-          }
-        });
-
-        setConnectedUI(true, `Conectado: ${device.name || "Carista"}`);
-        for (const cmd of ["ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]) {
-          await sendCommand(cmd);
-        }
-        showToast("Carista conectado e inicializado");
-        await pollTelemetry();
+        await connectDeviceGatt(device);
       } catch (err) {
         setConnectedUI(false, "Desconectado");
         appendLog("Error BLE: " + err.message);
@@ -883,7 +987,9 @@
       if (!state.connected) return;
       try {
         const voltStr = await sendCommand("ATRV");
-        document.getElementById("valVolt").textContent = voltStr.includes("V") ? voltStr : `${voltStr} V`;
+        const voltClean = voltStr.includes("V") ? voltStr : `${voltStr} V`;
+        document.getElementById("valVolt").textContent = voltClean;
+        document.getElementById("hudVolt").textContent = voltClean;
         const vNum = parseFloat(voltStr);
         document.getElementById("lowVoltWarning").classList.toggle("hidden", isNaN(vNum) || vNum >= 12.0);
 
@@ -895,6 +1001,8 @@
           const b = parseInt(rpmRaw.slice(idxRpm + 6, idxRpm + 8), 16);
           rpmVal = Math.round(((a * 256) + b) / 4);
           document.getElementById("valRpm").textContent = `${rpmVal} RPM`;
+          document.getElementById("hudRpm").textContent = `${rpmVal} RPM`;
+          document.getElementById("hudRpmBar").style.width = `${Math.min(100, Math.round((rpmVal / 7000) * 100))}%`;
           setGauge("rpmRing", rpmVal, 7000);
         }
 
@@ -904,36 +1012,59 @@
         if (idxSpd !== -1 && spdRaw.length >= idxSpd + 6) {
           spdVal = parseInt(spdRaw.slice(idxSpd + 4, idxSpd + 6), 16);
           document.getElementById("valSpeed").textContent = `${spdVal} km/h`;
+          document.getElementById("hudSpeed").textContent = String(spdVal);
           setGauge("speedRing", spdVal, 240);
         }
 
+        let boostVal = 0;
         const mapRaw = (await sendCommand("010B")).replace(/\s+/g, "");
         const idxMap = mapRaw.indexOf("410B");
         if (idxMap !== -1 && mapRaw.length >= idxMap + 6) {
           const kpa = parseInt(mapRaw.slice(idxMap + 4, idxMap + 6), 16);
-          const boostBar = Math.max(0, (kpa - 101) / 100);
-          document.getElementById("valBoost").textContent = `${boostBar.toFixed(2)} bar`;
+          boostVal = Math.max(0, (kpa - 101) / 100);
+          document.getElementById("valBoost").textContent = `${boostVal.toFixed(2)} bar`;
+          document.getElementById("hudBoost").textContent = `${boostVal.toFixed(2)} bar`;
         }
 
+        let tempVal = 0;
         const tmpRaw = (await sendCommand("0105")).replace(/\s+/g, "");
         const idxTmp = tmpRaw.indexOf("4105");
         if (idxTmp !== -1 && tmpRaw.length >= idxTmp + 6) {
-          const t = parseInt(tmpRaw.slice(idxTmp + 4, idxTmp + 6), 16) - 40;
-          document.getElementById("valTemp").textContent = `${t} °C`;
+          tempVal = parseInt(tmpRaw.slice(idxTmp + 4, idxTmp + 6), 16) - 40;
+          document.getElementById("valTemp").textContent = `${tempVal} °C`;
+          document.getElementById("hudTemp").textContent = `${tempVal} °C`;
         }
 
+        let thrVal = 0;
         const thrRaw = (await sendCommand("0111")).replace(/\s+/g, "");
         const idxThr = thrRaw.indexOf("4111");
         if (idxThr !== -1 && thrRaw.length >= idxThr + 6) {
-          const p = Math.round((parseInt(thrRaw.slice(idxThr + 4, idxThr + 6), 16) * 100) / 255);
-          document.getElementById("valThrottle").textContent = `${p} %`;
+          thrVal = Math.round((parseInt(thrRaw.slice(idxThr + 4, idxThr + 6), 16) * 100) / 255);
+          document.getElementById("valThrottle").textContent = `${thrVal} %`;
+          document.getElementById("hudThrottle").textContent = `${thrVal} %`;
         }
 
+        let loadVal = 0;
         const loadRaw = (await sendCommand("0104")).replace(/\s+/g, "");
         const idxLoad = loadRaw.indexOf("4104");
         if (idxLoad !== -1 && loadRaw.length >= idxLoad + 6) {
-          const ld = Math.round((parseInt(loadRaw.slice(idxLoad + 4, idxLoad + 6), 16) * 100) / 255);
-          document.getElementById("valLoad").textContent = `${ld} %`;
+          loadVal = Math.round((parseInt(loadRaw.slice(idxLoad + 4, idxLoad + 6), 16) * 100) / 255);
+          document.getElementById("valLoad").textContent = `${loadVal} %`;
+        }
+
+        if (state.recordingCsv) {
+          state.csvRows.push([
+            new Date().toISOString(),
+            rpmVal,
+            spdVal,
+            boostVal.toFixed(2),
+            tempVal,
+            thrVal,
+            loadVal,
+            voltStr
+          ]);
+          document.getElementById("btnDownloadCsv").textContent = `CSV (${state.csvRows.length})`;
+          document.getElementById("btnDownloadCsv").disabled = false;
         }
 
         const label = new Date().toLocaleTimeString("es-CL", { hour12: false, minute: "2-digit", second: "2-digit" });
@@ -1000,7 +1131,6 @@
       return vin.length >= 10 ? vin : null;
     }
 
-    // Long Coding Visual Editor
     function parseLcHex(hexStr) {
       const tokens = hexStr.trim().replace(/[^0-9A-Fa-f]/g, " ").trim().split(/\s+/).filter(Boolean);
       const bytes = [];
@@ -1042,15 +1172,20 @@
       });
 
       const currentVal = state.lcBytes[state.lcActiveByte] || 0;
+      const labelsMap = TAOS_BIT_LABELS[state.lcTargetHeader] || {};
       let bitsHtml = "";
       for (let bit = 7; bit >= 0; bit--) {
         const checked = ((currentVal >> bit) & 1) === 1;
+        const hint = labelsMap[`${state.lcActiveByte}-${bit}`];
         bitsHtml += `
-          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border cursor-pointer transition ${
+          <label class="flex flex-col gap-1 px-3 py-2 rounded-xl border cursor-pointer transition ${
             checked ? "bg-blue-600/20 border-blue-500/50 text-white" : "bg-slate-900/80 border-slate-800 text-slate-400"
           }">
-            <span class="text-xs mono font-semibold">Bit ${bit}</span>
-            <input type="checkbox" data-bit="${bit}" class="lc-bit-chk accent-blue-500 w-4 h-4" ${checked ? "checked" : ""} />
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs mono font-semibold">Bit ${bit}</span>
+              <input type="checkbox" data-bit="${bit}" class="lc-bit-chk accent-blue-500 w-4 h-4" ${checked ? "checked" : ""} />
+            </div>
+            ${hint ? `<span class="text-[10px] text-cyan-300 leading-tight">${hint}</span>` : ""}
           </label>
         `;
       }
@@ -1153,7 +1288,6 @@
               response: res
             });
 
-            // If 22 06 00, auto-load into Long Coding visual editor
             const clean = res.replace(/\s+/g, "").toUpperCase();
             const idx = clean.indexOf("620600");
             if (idx !== -1 && clean.length > idx + 6) {
@@ -1209,6 +1343,16 @@
     // Event Listeners
     btnConnect.addEventListener("click", connectBLE);
 
+    document.getElementById("btnQuickReconnect").addEventListener("click", async () => {
+      if (state.savedDevice) {
+        try {
+          await connectDeviceGatt(state.savedDevice);
+        } catch (err) {
+          showToast("No se pudo reconectar: " + err.message);
+        }
+      }
+    });
+
     btnDemo.addEventListener("click", () => {
       if (state.demoMode) {
         stopAutoPoll();
@@ -1238,7 +1382,7 @@
       } else {
         openModal({
           title: "Instalar en tu teléfono (PWA)",
-          desc: "En Android (Chrome): toca el menú ⋮ arriba a la derecha y elige 'Instalar aplicación' o 'Agregar a la pantalla principal'. En iPhone (Bluefy/Safari): toca Compartir y 'Agregar a inicio'.",
+          desc: "En Android (Chrome): toca el menú ⋮ arriba a la derecha y elige 'Instalar aplicación'. En iPhone (Bluefy): toca Compartir y 'Agregar a inicio'.",
           onConfirm: async () => {}
         });
       }
@@ -1246,6 +1390,46 @@
 
     document.querySelectorAll(".tab-btn, .tab-btn-mobile").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btnHudMirror").addEventListener("click", () => {
+      state.hudMirror = !state.hudMirror;
+      document.getElementById("hudContainer").classList.toggle("hud-mirror", state.hudMirror);
+      document.getElementById("btnHudMirror").textContent = state.hudMirror ? "Espejo Parabrisas: ON" : "Espejo Parabrisas: OFF";
+    });
+
+    document.getElementById("btnHudFullscreen").addEventListener("click", async () => {
+      const el = document.getElementById("hudContainer");
+      try {
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        showToast("Usa rotación horizontal para vista ampliada");
+      }
+    });
+
+    document.getElementById("btnRecordCsv").addEventListener("click", () => {
+      state.recordingCsv = !state.recordingCsv;
+      document.getElementById("recDot").className = state.recordingCsv ? "w-2 h-2 rounded-full bg-rose-500 animate-pulse" : "w-2 h-2 rounded-full bg-slate-500";
+      document.getElementById("recLabel").textContent = state.recordingCsv ? "Grabando..." : "Grabar CSV";
+      if (state.recordingCsv && !state.pollTimer) {
+        document.getElementById("btnAutoPoll").click();
+      }
+    });
+
+    document.getElementById("btnDownloadCsv").addEventListener("click", () => {
+      if (!state.csvRows.length) return;
+      const header = "timestamp,rpm,velocidad_kmh,boost_bar,refrigerante_c,acelerador_pct,carga_pct,voltaje\n";
+      const body = state.csvRows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `taos_telemetria_${Date.now()}.csv`;
+      a.click();
+      showToast("CSV descargado");
     });
 
     document.getElementById("btnReadVin").addEventListener("click", async () => {
@@ -1290,6 +1474,24 @@
         </div>
       `).join("");
       showToast("Escaneo multimódulo finalizado");
+    });
+
+    document.getElementById("btnFullBackup").addEventListener("click", async () => {
+      await sendCommand("ATSP6");
+      for (const m of VW_MODULES) {
+        await sendCommand(`ATSH ${m.header}`);
+        await sendCommand("10 03");
+        const res = await sendCommand(m.backupCmd);
+        saveBackupEntry({
+          time: new Date().toLocaleTimeString("es-CL", { hour12: false }),
+          vin: state.vin || "Taos",
+          module: m.name,
+          header: m.header,
+          cmd: m.backupCmd,
+          response: res
+        });
+      }
+      showToast("Backup completo de módulos guardado");
     });
 
     document.getElementById("btnReadDtc").addEventListener("click", async () => {
@@ -1452,9 +1654,20 @@
       consoleLog.textContent = "";
     });
 
+    // Init
     if (!navigator.bluetooth) {
       document.getElementById("bleWarning").classList.remove("hidden");
+    } else if (navigator.bluetooth.getDevices) {
+      navigator.bluetooth.getDevices().then(devs => {
+        const found = devs.find(d => d.name && d.name.toLowerCase().includes("carista"));
+        if (found) {
+          state.savedDevice = found;
+          document.getElementById("reconnectLabel").textContent = `${found.name} listo para reconexión rápida.`;
+          document.getElementById("reconnectBanner").classList.remove("hidden");
+        }
+      }).catch(() => {});
     }
+
     loadBackups();
     renderLongCodingEditor();
     renderVwCards();
