@@ -858,22 +858,6 @@
 
     const MAINT_STORAGE_KEY = "carista_taos_maint_v1";
 
-      const manifestObj = {
-        name: "Carista Taos Pro",
-        short_name: "Taos OBD",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#070b12",
-        theme_color: "#070b12",
-        icons: []
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-    } catch {}
-
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -2487,7 +2471,7 @@
 
     function renderPerfChart(run) {
       const wrap = document.getElementById("perfChartWrap");
-      if (!run || !run.samples || !run.samples.length) {
+      if (typeof Chart === 'undefined' || !run || !run.samples || !run.samples.length) {
         wrap.classList.add("hidden");
         return;
       }
@@ -2599,7 +2583,7 @@
     loadBackups();
     renderLongCodingEditor();
     renderVwCards();
-    lucide.createIcons();
+    try { if (typeof lucide !== 'undefined') lucide.createIcons(); } catch {}
   </script>
 <script>
   if ('serviceWorker' in navigator) {
