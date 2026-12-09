@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Taos Pro · Diagnóstico, HUD y Coding VW</title>
+  <title>Carista Taos Pro · Diagnóstico, HUD, Servicio y Coding</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -29,8 +29,8 @@
       box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
     }
     .glass-card-elevated {
-      background: linear-gradient(145deg, rgba(22, 33, 58, 0.9), rgba(11, 17, 30, 0.92));
-      border: 1px solid rgba(59, 130, 246, 0.25);
+      background: linear-gradient(145deg, rgba(22, 33, 58, 0.92), rgba(11, 17, 30, 0.94));
+      border: 1px solid rgba(59, 130, 246, 0.28);
       backdrop-filter: blur(16px);
       box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.8);
     }
@@ -51,7 +51,7 @@
 <body class="min-h-screen flex flex-col pb-20 sm:pb-6">
 
   <!-- Top App Bar -->
-  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500/25 to-cyan-500/10 border border-blue-400/35 flex items-center justify-center shrink-0 shadow-inner">
@@ -85,20 +85,24 @@
     </div>
 
     <!-- Desktop Tabs -->
-    <nav class="hidden sm:flex max-w-4xl mx-auto px-4 gap-2 border-t border-slate-800/60">
-      <button data-tab="live" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-blue-500 text-blue-400 flex items-center justify-center gap-2 transition">
+    <nav class="hidden sm:flex max-w-4xl mx-auto px-4 gap-1 border-t border-slate-800/60">
+      <button data-tab="live" class="tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 border-blue-500 text-blue-400 flex items-center justify-center gap-1.5 transition">
         <i data-lucide="gauge" class="w-4 h-4"></i>
         <span>Panel Taos</span>
       </button>
-      <button data-tab="hud" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+      <button data-tab="hud" class="tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition">
         <i data-lucide="navigation" class="w-4 h-4"></i>
         <span>Modo HUD</span>
       </button>
-      <button data-tab="vw" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+      <button data-tab="vw" class="tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition">
         <i data-lucide="sparkles" class="w-4 h-4"></i>
         <span>Desbloqueos Taos</span>
       </button>
-      <button data-tab="console" class="tab-btn flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+      <button data-tab="service" class="tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="wrench" class="w-4 h-4"></i>
+        <span>Servicio</span>
+      </button>
+      <button data-tab="console" class="tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 transition">
         <i data-lucide="terminal" class="w-4 h-4"></i>
         <span>Consola UDS</span>
       </button>
@@ -116,7 +120,7 @@
       </div>
     </div>
 
-    <!-- Quick Reconnect Banner (if previously paired Carista found via getDevices) -->
+    <!-- Quick Reconnect Banner -->
     <div id="reconnectBanner" class="hidden rounded-2xl p-3 bg-blue-500/10 border border-blue-500/30 text-blue-200 text-xs flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <i data-lucide="bluetooth-searching" class="w-4 h-4 text-blue-400 shrink-0"></i>
@@ -135,7 +139,7 @@
       </div>
     </div>
 
-    <!-- Vehicle Banner (VW Taos) -->
+    <!-- Vehicle Summary Banner (VW Taos) -->
     <div class="glass-card-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shrink-0">
@@ -145,6 +149,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-sm font-bold text-white">Volkswagen Taos</span>
             <span id="vinBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800/90 text-slate-300 border border-slate-700">VIN: --</span>
+            <span id="oilCountdownBadge" class="px-2 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aceite: al día</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-0.5">Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.</p>
         </div>
@@ -153,6 +158,28 @@
         <button id="btnReadVin" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
           Leer VIN
         </button>
+      </div>
+    </div>
+
+    <!-- Guided Onboarding Card (auto-hides once connected) -->
+    <div id="onboardingCard" class="glass-card rounded-2xl p-4 border-blue-500/30">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-semibold text-blue-300 uppercase tracking-wider">Conexión rápida en 3 pasos</span>
+        <span class="text-[11px] text-slate-400">Sin app oficial</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+          <div class="text-xs font-bold text-white">1. Enchufa</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Puerto OBD2</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+          <div class="text-xs font-bold text-white">2. Contacto</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Capó abierto</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+          <div class="text-xs font-bold text-blue-400">3. Conecta</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">BLE directo</div>
+        </div>
       </div>
     </div>
 
@@ -291,7 +318,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: MODO HUD (NIGHT DRIVING / WINDSHIELD REFLECTION) -->
+    <!-- TAB 2: MODO HUD -->
     <section id="tab-hud" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
@@ -364,7 +391,6 @@
           <strong>Protección SFD2 activa (Taos Facelift):</strong> Los módulos restringen escritura UDS sin token oficial de VW. Puedes leer módulos y hacer respaldos, pero la escritura devolverá rechazo de seguridad (<span class="mono">7F 2E 33</span>).
         </div>
 
-        <!-- UDS Session Bar: Keep-Alive, Security Access & Full Backup -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnKeepAlive" disabled class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-40 flex items-center gap-1.5 transition">
@@ -383,7 +409,6 @@
           </div>
         </div>
 
-        <!-- Search & Filter -->
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
           <input id="vwSearch" type="text" placeholder="Buscar desbloqueo (ej: acelerador, agujas, clima)..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-blue-500" />
@@ -399,7 +424,7 @@
         </div>
       </div>
 
-      <!-- Visual Long Coding Byte/Bit Editor with Taos Labels -->
+      <!-- Visual Long Coding Byte/Bit Editor -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -461,7 +486,75 @@
       <div id="vwCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 4: ELM327 / UDS CONSOLE -->
+    <!-- TAB 4: SERVICIO Y MANTENIMIENTO TAOS -->
+    <section id="tab-service" class="tab-panel hidden space-y-4">
+      <!-- Odometer & Quick Maintenance Input -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="wrench" class="w-4 h-4 text-blue-400"></i>
+              <span>Bitácora de Mantenimiento · VW Taos</span>
+            </h2>
+            <p class="text-xs text-slate-400">Control por kilometraje (aceite VW 508 00, filtros, bujías, frenos)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="odometerInput" type="number" min="0" step="100" value="35000" class="w-28 px-3 py-1.5 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white" />
+            <button id="btnSaveOdometer" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">
+              Actualizar km
+            </button>
+          </div>
+        </div>
+
+        <div id="maintList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- UDS Service Routines (EPB / Service Reset / Cluster Test) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-semibold text-white">Rutinas de Servicio UDS (Taller)</h3>
+          <p class="text-xs text-slate-400">Procedimientos electrónicos para mantención en casa (requiere conexión al auto)</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">03 · Frenos / EPB</span>
+              <span class="text-[11px] mono text-slate-400">CAN 713</span>
+            </div>
+            <h4 class="text-sm font-bold text-white">Freno Eléctrico Trasero (EPB)</h4>
+            <p class="text-xs text-slate-400">Retrae los pistones traseros para cambiar pastillas sin dañar el actuador eléctrico.</p>
+            <div class="flex gap-2">
+              <button id="btnEpbOpen" disabled class="flex-1 py-2 rounded-xl text-xs font-semibold bg-rose-600/25 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 disabled:opacity-40 transition">
+                Abrir (Servicio)
+              </button>
+              <button id="btnEpbClose" disabled class="flex-1 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 disabled:opacity-40 transition">
+                Cerrar y Calibrar
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">17 · Digital Cockpit</span>
+              <span class="text-[11px] mono text-slate-400">CAN 714</span>
+            </div>
+            <h4 class="text-sm font-bold text-white">Reinicio de Aceite / Servicio</h4>
+            <p class="text-xs text-slate-400">Lee los contadores de días/km de inspección o envía rutina de reinicio tras cambio de aceite.</p>
+            <div class="flex gap-2">
+              <button id="btnServiceRead" disabled class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
+                Leer Estado
+              </button>
+              <button id="btnServiceReset" disabled class="flex-1 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 transition">
+                Reset Servicio
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ELM327 / UDS CONSOLE -->
     <section id="tab-console" class="tab-panel hidden space-y-3">
       <div class="flex flex-wrap gap-1.5">
         <button data-cmd="ATZ" class="quick-cmd px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ATZ</button>
@@ -490,21 +583,25 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (5 ergonomic tabs) -->
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex">
-    <button data-tab="live" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-blue-400">
+    <button data-tab="live" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-blue-400">
       <i data-lucide="gauge" class="w-5 h-5"></i>
       <span>Panel</span>
     </button>
-    <button data-tab="hud" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+    <button data-tab="hud" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400">
       <i data-lucide="navigation" class="w-5 h-5"></i>
       <span>HUD</span>
     </button>
-    <button data-tab="vw" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+    <button data-tab="vw" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400">
       <i data-lucide="sparkles" class="w-5 h-5"></i>
       <span>Coding</span>
     </button>
-    <button data-tab="console" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold text-slate-400">
+    <button data-tab="service" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400">
+      <i data-lucide="wrench" class="w-5 h-5"></i>
+      <span>Servicio</span>
+    </button>
+    <button data-tab="console" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-slate-400">
       <i data-lucide="terminal" class="w-5 h-5"></i>
       <span>Consola</span>
     </button>
@@ -541,12 +638,21 @@
     const NOTIFY_UUID  = "0000fff1-0000-1000-8000-00805f9b34fb";
     const WRITE_UUID   = "0000fff2-0000-1000-8000-00805f9b34fb";
     const BACKUP_STORAGE_KEY = "carista_taos_backups_v1";
+    const MAINT_STORAGE_KEY = "carista_taos_maint_v1";
 
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
     });
+
+    const DEFAULT_MAINTENANCE = [
+      { id: "oil", name: "Aceite Motor 0W-20 (VW 508 00)", intervalKm: 10000, lastKm: 30000, lastDate: "2026-09-10" },
+      { id: "filters", name: "Filtros de Aire y Polen", intervalKm: 20000, lastKm: 20000, lastDate: "2026-04-15" },
+      { id: "brake_fluid", name: "Líquido de Frenos DOT 4", intervalKm: 30000, lastKm: 15000, lastDate: "2025-11-20" },
+      { id: "pads", name: "Pastillas de Freno (Rev. / Cambio)", intervalKm: 40000, lastKm: 0, lastDate: "Fábrica" },
+      { id: "spark_trans", name: "Bujías y Aceite Transmisión", intervalKm: 60000, lastKm: 0, lastDate: "Fábrica" }
+    ];
 
     const state = {
       connected: false,
@@ -567,6 +673,8 @@
       moduleFilter: "all",
       searchQuery: "",
       backups: [],
+      odometer: 35000,
+      maintenance: JSON.parse(JSON.stringify(DEFAULT_MAINTENANCE)),
       vin: "",
       lcBytes: [0x07, 0xA4, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00],
       lcActiveByte: 0,
@@ -785,14 +893,98 @@
       statusDot.className = "w-2 h-2 rounded-full " + (isReady ? (state.demoMode ? "bg-amber-400" : "bg-emerald-400") : "bg-slate-500");
       statusText.textContent = label;
       btnConnectLabel.textContent = isReady && !state.demoMode ? "Desconectar" : "Conectar";
+      document.getElementById("onboardingCard").classList.toggle("hidden", isReady);
 
       [
         "btnAutoPoll", "btnReadOnce", "btnReadDtc", "btnClearDtc",
         "btnScanAllModules", "btnSendConsole", "btnReadVin",
         "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
-        "btnRecordCsv", "btnFullBackup"
+        "btnRecordCsv", "btnFullBackup",
+        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset"
       ].forEach(id => {
         document.getElementById(id).disabled = !isReady;
+      });
+    }
+
+    function loadMaintenance() {
+      try {
+        const raw = localStorage.getItem(MAINT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.odometer === "number") state.odometer = parsed.odometer;
+          if (Array.isArray(parsed.items)) state.maintenance = parsed.items;
+        }
+      } catch {}
+      document.getElementById("odometerInput").value = state.odometer;
+      renderMaintenance();
+    }
+
+    function saveMaintenance() {
+      try {
+        localStorage.setItem(MAINT_STORAGE_KEY, JSON.stringify({
+          odometer: state.odometer,
+          items: state.maintenance
+        }));
+      } catch {}
+      renderMaintenance();
+    }
+
+    function renderMaintenance() {
+      const list = document.getElementById("maintList");
+      const oil = state.maintenance.find(m => m.id === "oil");
+      if (oil) {
+        const rem = (oil.lastKm + oil.intervalKm) - state.odometer;
+        const badge = document.getElementById("oilCountdownBadge");
+        if (rem <= 0) {
+          badge.textContent = `Aceite: vencido (${Math.abs(rem).toLocaleString("es-CL")} km)`;
+          badge.className = "px-2 py-0.5 rounded-md text-[11px] bg-red-500/20 text-red-300 border border-red-500/35";
+        } else if (rem <= 1500) {
+          badge.textContent = `Aceite en ${rem.toLocaleString("es-CL")} km`;
+          badge.className = "px-2 py-0.5 rounded-md text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/35";
+        } else {
+          badge.textContent = `Aceite en ${rem.toLocaleString("es-CL")} km`;
+          badge.className = "px-2 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        }
+      }
+
+      list.innerHTML = state.maintenance.map(item => {
+        const used = Math.max(0, state.odometer - item.lastKm);
+        const pct = Math.min(100, Math.round((used / item.intervalKm) * 100));
+        const rem = (item.lastKm + item.intervalKm) - state.odometer;
+        const statusColor = rem <= 0 ? "text-red-300 bg-red-500/15 border-red-500/30" : (rem <= 1500 ? "text-amber-300 bg-amber-500/15 border-amber-500/30" : "text-emerald-300 bg-emerald-500/15 border-emerald-500/30");
+        const barColor = rem <= 0 ? "bg-red-500" : (rem <= 1500 ? "bg-amber-400" : "bg-blue-500");
+        const statusLabel = rem <= 0 ? `Vencido ${Math.abs(rem).toLocaleString("es-CL")} km` : `Faltan ${rem.toLocaleString("es-CL")} km`;
+
+        return `
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                <div class="text-[11px] text-slate-400">Último: ${item.lastKm.toLocaleString("es-CL")} km (${item.lastDate}) · Cada ${item.intervalKm.toLocaleString("es-CL")} km</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${statusColor}">${statusLabel}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                <div class="h-full ${barColor} transition-all" style="width: ${pct}%;"></div>
+              </div>
+              <button data-maint-id="${item.id}" class="maint-reset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 shrink-0">
+                Registrar hoy
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".maint-reset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.maintenance.find(m => m.id === btn.dataset.maintId);
+          if (!item) return;
+          item.lastKm = state.odometer;
+          item.lastDate = new Date().toISOString().slice(0, 10);
+          saveMaintenance();
+          showToast(`${item.name} registrado a los ${state.odometer.toLocaleString("es-CL")} km`);
+        });
       });
     }
 
@@ -858,6 +1050,7 @@
       if (c === "22 F1 90") return "62 F1 90 33 56 57 5A 5A 5A 35 47 5A 4B 4D 30 30 30 30 30 31";
       if (c === "22 F1 87") return "62 F1 87 35 51 30 39 33 37 30 38 36 42 4B";
       if (c === "22 06 00") return "62 06 00 07 A4 0A 00 00 00 00 00";
+      if (c.startsWith("31")) return "71 01 00 (Rutina iniciada OK)";
       if (c.startsWith("2E")) {
         return state.platform === "mqb_evo" ? "7F 2E 33 (SFD2 Security Denied)" : "6E 06 00 (Escrito OK)";
       }
@@ -1432,6 +1625,86 @@
       showToast("CSV descargado");
     });
 
+    document.getElementById("btnSaveOdometer").addEventListener("click", () => {
+      const val = parseInt(document.getElementById("odometerInput").value, 10);
+      if (!isNaN(val) && val >= 0) {
+        state.odometer = val;
+        saveMaintenance();
+        showToast(`Kilometraje actualizado a ${val.toLocaleString("es-CL")} km`);
+      }
+    });
+
+    document.getElementById("btnEpbOpen").addEventListener("click", () => {
+      openModal({
+        title: "Abrir Freno Eléctrico Trasero (EPB)",
+        desc: "Asegúrate de que el auto esté en terreno plano, con calzas en las ruedas delanteras y el freno de mano liberado antes de retraer los pistones.",
+        showEdit: true,
+        header: "713",
+        payload: "31 01 [Rutina_EPB_Abrir]",
+        onConfirm: async ({ header, payload }) => {
+          if (payload.includes("[")) {
+            showToast("Ingresa los bytes exactos de rutina EPB para tu módulo ABS.");
+            return;
+          }
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${header}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(payload);
+          showToast(`EPB: ${res}`);
+        }
+      });
+    });
+
+    document.getElementById("btnEpbClose").addEventListener("click", () => {
+      openModal({
+        title: "Cerrar y Calibrar EPB",
+        desc: "Ejecutar solo después de montar las pastillas traseras nuevas y pisar el pedal de freno.",
+        showEdit: true,
+        header: "713",
+        payload: "31 01 [Rutina_EPB_Cerrar]",
+        onConfirm: async ({ header, payload }) => {
+          if (payload.includes("[")) {
+            showToast("Ingresa los bytes exactos de rutina EPB para tu módulo ABS.");
+            return;
+          }
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${header}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(payload);
+          showToast(`EPB: ${res}`);
+        }
+      });
+    });
+
+    document.getElementById("btnServiceRead").addEventListener("click", async () => {
+      await sendCommand("ATSP6");
+      await sendCommand("ATSH 714");
+      await sendCommand("10 03");
+      const res = await sendCommand("22 F1 87");
+      showToast(`Lectura cuadro 17: ${res}`);
+    });
+
+    document.getElementById("btnServiceReset").addEventListener("click", () => {
+      openModal({
+        title: "Resetear Aviso de Servicio / Aceite",
+        desc: "Reiniciará el contador de mantenimiento en el Digital Cockpit (Módulo 17) tras cambiar el aceite.",
+        showEdit: true,
+        header: "714",
+        payload: "2E [DID_Service_Reset] 00",
+        onConfirm: async ({ header, payload }) => {
+          if (payload.includes("[")) {
+            showToast("Ingresa el DID exacto de reinicio de servicio para tu cuadro.");
+            return;
+          }
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${header}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(payload);
+          showToast(`Servicio: ${res}`);
+        }
+      });
+    });
+
     document.getElementById("btnReadVin").addEventListener("click", async () => {
       const raw = await sendCommand("0902");
       const vin = decodeVinHex(raw);
@@ -1654,7 +1927,6 @@
       consoleLog.textContent = "";
     });
 
-    // Init
     if (!navigator.bluetooth) {
       document.getElementById("bleWarning").classList.remove("hidden");
     } else if (navigator.bluetooth.getDevices) {
@@ -1668,6 +1940,7 @@
       }).catch(() => {});
     }
 
+    loadMaintenance();
     loadBackups();
     renderLongCodingEditor();
     renderVwCards();
