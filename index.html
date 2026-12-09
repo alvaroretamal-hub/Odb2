@@ -6,15 +6,13 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Taos Pro · Diagnóstico, HUD, Servicio y Coding</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Carista Pro v5.0 · Multi-Marca, HUD, 0-100, Auto-Scan y Coding</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -47,6 +45,8 @@
     ::-webkit-scrollbar-track { background: #090e1a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 sm:pb-6">
 
@@ -60,7 +60,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
-            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · PRO</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40 shrink-0">v5.0</span>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · ULTIMATE</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
@@ -139,29 +140,42 @@
       </div>
     </div>
 
-    <!-- Vehicle Summary Banner (VW Taos) -->
+    <!-- Thermal Warning Banner -->
+    <div id="thermalWarning" class="hidden rounded-2xl border border-orange-500/40 bg-orange-500/10 p-3 text-xs text-orange-200 flex items-start gap-2.5">
+      <i data-lucide="flame" class="w-4 h-4 text-orange-400 shrink-0 mt-0.5"></i>
+      <div id="thermalWarningText">Alerta térmica detectada.</div>
+    </div>
+
+    <!-- Vehicle Summary Banner (Multi-Marca) -->
     <div class="glass-card-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shrink-0">
-          <span class="text-xs font-extrabold tracking-wider text-blue-400">VW</span>
+          <span id="vehicleBrandBadge" class="text-xs font-extrabold tracking-wider text-blue-400">VW</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-sm font-bold text-white">Volkswagen Taos</span>
+            <span id="vehicleTitle" class="text-sm font-bold text-white">Volkswagen Taos</span>
             <span id="vinBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800/90 text-slate-300 border border-slate-700">VIN: --</span>
             <span id="oilCountdownBadge" class="px-2 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aceite: al día</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.</p>
+          <p id="vehicleTip" class="text-[11px] text-slate-400 mt-0.5">Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <select id="brandProfileSelect" aria-label="Marca del vehículo" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200">
+          <option value="vag">VW / Audi / SEAT (MQB)</option>
+          <option value="toyota">Toyota / Lexus</option>
+          <option value="gm">Chevrolet / GM</option>
+          <option value="hyundai">Hyundai / Kia</option>
+          <option value="generic">Genérico OBD2 (2008+)</option>
+        </select>
         <button id="btnReadVin" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
           Leer VIN
         </button>
       </div>
     </div>
 
-    <!-- Guided Onboarding Card (auto-hides once connected) -->
+    <!-- Guided Onboarding Card -->
     <div id="onboardingCard" class="glass-card rounded-2xl p-4 border-blue-500/30">
       <div class="flex items-center justify-between gap-2 mb-2.5">
         <span class="text-xs font-semibold text-blue-300 uppercase tracking-wider">Conexión rápida en 3 pasos</span>
@@ -208,7 +222,7 @@
         </div>
       </div>
 
-      <!-- Radial Gauges (RPM & Speed) -->
+      <!-- Radial Gauges -->
       <div class="grid grid-cols-2 gap-3">
         <div class="glass-card rounded-2xl p-4 flex flex-col items-center justify-center relative">
           <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
@@ -234,7 +248,7 @@
       </div>
 
       <!-- Extended Taos KPI Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
         <div class="glass-card rounded-2xl p-3.5">
           <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
             <span>Batería</span>
@@ -271,13 +285,33 @@
           <div class="text-[10px] text-slate-500 mt-0.5">PID 0111</div>
         </div>
 
-        <div class="glass-card rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+        <div class="glass-card rounded-2xl p-3.5">
           <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
             <span>Carga Motor</span>
             <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
           </div>
           <div id="valLoad" class="text-base sm:text-lg font-bold text-white mono">-- %</div>
           <div class="text-[10px] text-slate-500 mt-0.5">PID 0104</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Temp. Aceite</span>
+            <span id="badgeOilTemp" class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-800 text-slate-400">--</span>
+          </div>
+          <div id="valOilTemp" class="text-base sm:text-lg font-bold text-white mono">-- °C</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">PID 015C / UDS</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 col-span-2 sm:col-span-6">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
+              <span>Temp. Transmisión / Caja:</span>
+              <strong id="valTransTemp" class="text-white mono">-- °C</strong>
+            </div>
+            <span id="badgeTransTemp" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400">Sin lectura</span>
+          </div>
         </div>
       </div>
 
@@ -297,11 +331,14 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-semibold text-white">Diagnóstico y Fallas (DTC)</h3>
-            <p class="text-xs text-slate-400">Escaneo estándar (Motor) o multimódulo UDS (<span class="mono">19 02 AF</span>)</p>
+            <p class="text-xs text-slate-400">Decodificación en español + escaneo multimódulo UDS (<span class="mono">19 02 AF</span>)</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnScanAllModules" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 disabled:opacity-40 transition">
               Escaneo Completo VW
+            </button>
+            <button id="btnExportAutoScan" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 disabled:opacity-40 transition">
+              Informe TXT
             </button>
             <button id="btnReadDtc" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white disabled:opacity-40 transition">
               Escanear (03)
@@ -311,6 +348,15 @@
             </button>
           </div>
         </div>
+        <div id="autoScanProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-[11px] text-blue-300 mono">
+            <span id="autoScanStatus">Escaneando módulos...</span>
+            <span id="autoScanPct">0%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="autoScanProgressBar" class="h-full bg-blue-500 transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
         <div id="dtcList" class="text-xs text-slate-400 bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 mono">
           Conecta el Carista o activa el modo Demo para escanear fallas.
         </div>
@@ -318,7 +364,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: MODO HUD -->
+    <!-- TAB 2: MODO HUD & 0-100 KM/H PERFORMANCE TIMER -->
     <section id="tab-hud" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
@@ -370,10 +416,65 @@
           </div>
         </div>
       </div>
+
+      <!-- Performance Timer 0-60 / 0-100 km/h -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+              <span>Cronómetro 0–60 y 0–100 km/h</span>
+            </h3>
+            <p class="text-xs text-slate-400">Inicia automáticamente al acelerar desde 0 km/h</p>
+          </div>
+          <button id="btnArmPerf" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 disabled:opacity-40 transition">
+            Armar 0–100
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-[10px] uppercase text-slate-400">0–60 km/h</div>
+            <div id="perf060" class="text-lg font-extrabold text-white mono mt-0.5">-- s</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-[10px] uppercase text-slate-400">0–100 km/h</div>
+            <div id="perf0100" class="text-lg font-extrabold text-cyan-300 mono mt-0.5">-- s</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-[10px] uppercase text-slate-400">Pico Boost</div>
+            <div id="perfPeakBoost" class="text-lg font-extrabold text-emerald-300 mono mt-0.5">-- bar</div>
+          </div>
+        </div>
+        <div id="perfStatus" class="text-xs text-slate-400 mono">Estado: Esperando armado.</div>
+      </div>
+
+      <!-- 0-100 History & Replay Chart -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-emerald-400"></i>
+              <span>Historial y Curva 0–100 km/h</span>
+            </h3>
+            <p id="perfBestSummary" class="text-xs text-slate-400">Sin corridas guardadas aún. Completa un 0–100 para registrar tu mejor marca.</p>
+          </div>
+          <button id="btnClearPerfHistory" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+            Limpiar
+          </button>
+        </div>
+        <div id="perfChartWrap" class="hidden relative h-44">
+          <canvas id="perfHistoryChart"></canvas>
+        </div>
+        <div id="perfHistoryList" class="space-y-1.5 text-xs"></div>
+      </div>
     </section>
 
-    <!-- TAB 3: VOLKSWAGEN TAOS UNLOCKS / LONG CODING -->
+    <!-- TAB 3: VOLKSWAGEN TAOS UNLOCKS / LONG CODING WITH VISUAL DIFF -->
     <section id="tab-vw" class="tab-panel hidden space-y-4">
+      <div id="nonVagCodingNotice" class="hidden rounded-2xl border border-blue-500/35 bg-blue-500/10 p-3 text-xs text-blue-200">
+        <strong>Modo Multi-Marca activo:</strong> La codificación Long Coding (2E 06 00) es exclusiva de vehículos Grupo VAG (VW/Audi/SEAT/Škoda). Para tu marca seleccionada puedes usar Telemetría, HUD 0–100, Auto-Scan y Diagnóstico completo en las otras pestañas.
+      </div>
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
@@ -424,7 +525,7 @@
         </div>
       </div>
 
-      <!-- Visual Long Coding Byte/Bit Editor -->
+      <!-- Visual Long Coding Byte/Bit Editor with Diff -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -432,7 +533,7 @@
               <i data-lucide="binary" class="w-4 h-4 text-cyan-400"></i>
               <span>Editor Visual Long Coding (Bytes y Bits)</span>
             </h3>
-            <p class="text-[11px] text-slate-400">Etiquetas automáticas para funciones conocidas de VW Taos</p>
+            <p class="text-[11px] text-slate-400">Resalta en ámbar cualquier byte modificado frente al original</p>
           </div>
           <span id="lcHeaderBadge" class="px-2 py-0.5 rounded-md text-[11px] mono bg-slate-800 text-cyan-300 border border-slate-700">CAN 714</span>
         </div>
@@ -446,6 +547,8 @@
 
         <div id="lcByteTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
         <div id="lcBitGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+        <div id="lcDiffBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 mono"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
           <div class="text-xs mono text-slate-300 truncate">
@@ -486,16 +589,30 @@
       <div id="vwCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 4: SERVICIO Y MANTENIMIENTO TAOS -->
+    <!-- TAB 4: SERVICIO, BATERÍA/ALTERNADOR Y MANTENIMIENTO TAOS -->
     <section id="tab-service" class="tab-panel hidden space-y-4">
+      <!-- Battery & Alternator Health Card -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
+            <span>Salud de Batería y Alternador</span>
+          </h2>
+          <p id="batteryHealthDesc" class="text-xs text-slate-400 mt-0.5">Conecta el Carista o activa Demo para evaluar el voltaje en vivo.</p>
+        </div>
+        <span id="batteryHealthBadge" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+          Sin lectura
+        </span>
+      </div>
+
       <!-- Odometer & Quick Maintenance Input -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
               <i data-lucide="wrench" class="w-4 h-4 text-blue-400"></i>
               <span>Bitácora de Mantenimiento · VW Taos</span>
-            </h2>
+            </h3>
             <p class="text-xs text-slate-400">Control por kilometraje (aceite VW 508 00, filtros, bujías, frenos)</p>
           </div>
           <div class="flex items-center gap-2">
@@ -509,7 +626,7 @@
         <div id="maintList" class="space-y-2.5"></div>
       </div>
 
-      <!-- UDS Service Routines (EPB / Service Reset / Cluster Test) -->
+      <!-- UDS Service Routines -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div>
           <h3 class="text-sm font-semibold text-white">Rutinas de Servicio UDS (Taller)</h3>
@@ -552,6 +669,37 @@
           </div>
         </div>
       </div>
+
+      <!-- Actuator Output Tests (UDS 2F) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4 text-purple-400"></i>
+              <span>Test de Actuadores (UDS 2F)</span>
+            </h3>
+            <p class="text-xs text-slate-400">Pruebas en parado con freno de mano puesto y detención inmediata.</p>
+          </div>
+          <button id="btnActStop" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600/25 hover:bg-red-600/35 border border-red-500/40 text-red-200 disabled:opacity-40 transition">
+            Detener Actuadores
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnActFan" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Electroventilador</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 01 · Activar 5s</div>
+          </button>
+          <button id="btnActLights" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Destello Luces</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 09 · Intermitentes</div>
+          </button>
+          <button id="btnActCluster" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Test de Agujas</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 17 · Barrido cuadro</div>
+          </button>
+        </div>
+        <div id="actuatorStatus" class="text-xs text-slate-400 mono">Estado: Sin pruebas activas.</div>
+      </div>
     </section>
 
     <!-- TAB 5: ELM327 / UDS CONSOLE -->
@@ -583,7 +731,7 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation (5 ergonomic tabs) -->
+  <!-- Mobile Bottom Navigation -->
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex">
     <button data-tab="live" class="tab-btn-mobile flex-1 py-2.5 flex flex-col items-center gap-1 text-[10px] font-semibold text-blue-400">
       <i data-lucide="gauge" class="w-5 h-5"></i>
@@ -638,13 +786,117 @@
     const NOTIFY_UUID  = "0000fff1-0000-1000-8000-00805f9b34fb";
     const WRITE_UUID   = "0000fff2-0000-1000-8000-00805f9b34fb";
     const BACKUP_STORAGE_KEY = "carista_taos_backups_v1";
+    const BRAND_STORAGE_KEY = "carista_obd_brand_v5";
+    const PERF_STORAGE_KEY = "carista_obd_perf_runs_v5";
+
+    const BRAND_PROFILES = {
+      vag: {
+        badge: "VW",
+        title: "Volkswagen Taos / Grupo VAG",
+        tip: "Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.",
+        scanBtn: "Escaneo Completo VW",
+        modules: [
+          { name: "01 · Motor (ECU)", header: "7E0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "02 · Caja Tiptronic/DSG", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "03 · Frenos ABS / EPB", header: "713", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "08 · Climatronic", header: "746", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "09 · Central Eléctrica", header: "70E", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "17 · Cuadro Instrumentos", header: "714", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "19 · Gateway CAN", header: "710", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "44 · Dirección Asistida", header: "712", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "5F · Infotainment MIB3", header: "773", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      toyota: {
+        badge: "TOY",
+        title: "Toyota / Lexus (CAN)",
+        tip: "Perfil Toyota/Lexus: lectura OBD2 + módulos CAN híbrido, transmisión y ABS/VSC.",
+        scanBtn: "Escaneo Completo Toyota",
+        modules: [
+          { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "HV / Transmisión", header: "7E2", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "ABS / VSC / TRAC", header: "7B0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "Combination Meter", header: "7C0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "Main Body ECU", header: "750", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      gm: {
+        badge: "GM",
+        title: "Chevrolet / General Motors",
+        tip: "Perfil GM/Chevrolet: lectura de ECM, TCM y módulo de chasis/frenos vía CAN.",
+        scanBtn: "Escaneo Completo GM",
+        modules: [
+          { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión", header: "7E2", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "EBCM · Frenos ABS", header: "7E3", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      hyundai: {
+        badge: "H/K",
+        title: "Hyundai / Kia (CAN)",
+        tip: "Perfil Hyundai/Kia: lectura Powertrain, Caja Automática, ABS y Cluster.",
+        scanBtn: "Escaneo Completo H/K",
+        modules: [
+          { name: "ECU · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCU · Transmisión", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "ABS / ESC", header: "7D1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "CLU · Tablero", header: "7C6", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      generic: {
+        badge: "OBD2",
+        title: "Genérico Multi-Marca (2008+)",
+        tip: "Modo universal ISO 15765-4: telemetría, 0–100 km/h, batería/alternador y DTC estándar.",
+        scanBtn: "Escaneo Completo OBD2",
+        modules: [
+          { name: "7DF · Broadcast OBD2", header: "7DF", partCmd: "09 02", dtcCmd: "03" },
+          { name: "7E0 · ECU Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "7E1 · Transmisión", header: "7E1", partCmd: "09 02", dtcCmd: "03" }
+        ]
+      }
+    };
+
     const MAINT_STORAGE_KEY = "carista_taos_maint_v1";
+
+      const manifestObj = {
+        name: "Carista Taos Pro",
+        short_name: "Taos OBD",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#070b12",
+        theme_color: "#070b12",
+        icons: []
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    } catch {}
 
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
     });
+
+    const DTC_DICT = {
+      "P0100": "Fallo en circuito de flujo de masa de aire (MAF)",
+      "P0113": "Señal alta en sensor de temperatura de aire de admisión (IAT)",
+      "P0128": "Temperatura de refrigerante por debajo del rango del termostato",
+      "P0171": "Sistema demasiado pobre (Banco 1)",
+      "P0172": "Sistema demasiado rico (Banco 1)",
+      "P0299": "Baja presión de sobrealimentación del turbocompresor",
+      "P0300": "Fallos de encendido aleatorios / múltiples detectados",
+      "P0301": "Fallo de encendido detectado en cilindro 1",
+      "P0302": "Fallo de encendido detectado en cilindro 2",
+      "P0303": "Fallo de encendido detectado en cilindro 3",
+      "P0304": "Fallo de encendido detectado en cilindro 4",
+      "P0420": "Eficiencia del sistema catalítico por debajo del umbral",
+      "P0441": "Flujo incorrecto del sistema de purga EVAP",
+      "P0456": "Fuga muy pequeña detectada en el sistema EVAP",
+      "U0100": "Pérdida de comunicación con módulo de control del motor (ECM)"
+    };
 
     const DEFAULT_MAINTENANCE = [
       { id: "oil", name: "Aceite Motor 0W-20 (VW 508 00)", intervalKm: 10000, lastKm: 30000, lastDate: "2026-09-10" },
@@ -665,6 +917,11 @@
       resolvePrompt: null,
       pollTimer: null,
       keepAliveTimer: null,
+      perfTimer: null,
+      perfState: "idle", // idle | armed | running
+      perfStartMs: 0,
+      perfPeakBoost: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '',
+      perfHit60: false,
       recordingCsv: false,
       csvRows: [],
       hudMirror: false,
@@ -676,6 +933,7 @@
       odometer: 35000,
       maintenance: JSON.parse(JSON.stringify(DEFAULT_MAINTENANCE)),
       vin: "",
+      lcOriginalBytes: [0x07, 0xA4, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00],
       lcBytes: [0x07, 0xA4, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00],
       lcActiveByte: 0,
       lcTargetHeader: "714",
@@ -888,7 +1146,31 @@
       document.getElementById(ringId).style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
     }
 
+    function updateBatteryHealth(vNum) {
+      const badge = document.getElementById("batteryHealthBadge");
+      const desc = document.getElementById("batteryHealthDesc");
+      if (isNaN(vNum)) return;
+      if (vNum >= 13.5 && vNum <= 14.9) {
+        badge.textContent = `${vNum.toFixed(1)} V · Alternador OK`;
+        badge.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0";
+        desc.textContent = "Alternador cargando correctamente dentro del rango nominal (13.5–14.8 V).";
+      } else if (vNum >= 12.2 && vNum < 13.5) {
+        badge.textContent = `${vNum.toFixed(1)} V · Batería Normal`;
+        badge.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0";
+        desc.textContent = "Voltaje normal con motor apagado y contacto puesto.";
+      } else if (vNum < 12.2) {
+        badge.textContent = `${vNum.toFixed(1)} V · Voltaje Bajo`;
+        badge.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/35 shrink-0";
+        desc.textContent = "Batería descargada o débil. Evita escribir codificaciones hasta encender el motor.";
+      } else {
+        badge.textContent = `${vNum.toFixed(1)} V · Sobretensión`;
+        badge.className = "px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/35 shrink-0";
+        desc.textContent = "Voltaje superior a 14.9 V; revisa el regulador del alternador.";
+      }
+    }
+
     function setConnectedUI(isReady, label) {
+      if (!isReady) unsupportedPids.clear();
       state.connected = isReady;
       statusDot.className = "w-2 h-2 rounded-full " + (isReady ? (state.demoMode ? "bg-amber-400" : "bg-emerald-400") : "bg-slate-500");
       statusText.textContent = label;
@@ -899,8 +1181,8 @@
         "btnAutoPoll", "btnReadOnce", "btnReadDtc", "btnClearDtc",
         "btnScanAllModules", "btnSendConsole", "btnReadVin",
         "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
-        "btnRecordCsv", "btnFullBackup",
-        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset"
+        "btnRecordCsv", "btnFullBackup", "btnArmPerf",
+        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop"
       ].forEach(id => {
         document.getElementById(id).disabled = !isReady;
       });
@@ -1018,28 +1300,38 @@
       }
     }
 
+    let demoSimSpeed = 0;
     function simulateCommand(cmd) {
       const c = cmd.trim().toUpperCase();
       if (c === "ATZ") return "ELM327 v1.5";
       if (["ATE0", "ATL0", "ATS0", "ATH0", "ATSP0", "ATSP6"].includes(c) || c.startsWith("ATSH")) return "OK";
       if (c === "ATDP") return "AUTO, ISO 15765-4 (CAN 11/500)";
-      if (c === "ATRV") return "12.7V";
+      if (c === "ATRV") return "14.1V";
       if (c === "0100") return "4100BE3FA813";
       if (c === "010C") {
-        const rpm = Math.floor(780 + Math.random() * 650);
+        const rpm = state.perfState === "running" ? Math.floor(3200 + Math.random() * 2400) : Math.floor(780 + Math.random() * 650);
         return "410C" + Math.round(rpm * 4).toString(16).toUpperCase().padStart(4, "0");
       }
       if (c === "010D") {
-        const spd = Math.floor(Math.random() * 75);
-        return "410D" + spd.toString(16).toUpperCase().padStart(2, "0");
+        if (state.perfState === "armed") {
+          demoSimSpeed = 12;
+        } else if (state.perfState === "running") {
+          demoSimSpeed = Math.min(108, demoSimSpeed + 18);
+        } else {
+          demoSimSpeed = Math.floor(Math.random() * 65);
+        }
+        return "410D" + demoSimSpeed.toString(16).toUpperCase().padStart(2, "0");
       }
       if (c === "0105") return "410582";
       if (c === "0111") return "411126";
       if (c === "010B") {
-        const kpa = Math.floor(102 + Math.random() * 85);
+        const kpa = state.perfState === "running" ? 185 : Math.floor(102 + Math.random() * 85);
         return "410B" + kpa.toString(16).toUpperCase().padStart(2, "0");
       }
       if (c === "0104") return "41043A";
+      if (c === "015C") return "415C89";
+      if (c === "22 10 12" || c === "221012") return "62 10 12 00 58";
+      if (c.startsWith("2F")) return "6F 01 03 (Actuador ejecutado)";
       if (c === "0902") return "4902013356575A5A5A35475A4B4D303030303031";
       if (c === "03") return "4300";
       if (c === "04") return "44";
@@ -1057,10 +1349,20 @@
       return "OK";
     }
 
-    async function sendCommand(cmd, timeoutMs = 4500) {
+    let bleCommandQueue = Promise.resolve();
+    const unsupportedPids = new Set();
+
+    function sendCommand(cmd, timeoutMs = 4500) {
+      const task = () => sendCommandInternal(cmd, timeoutMs);
+      const next = bleCommandQueue.then(task, task);
+      bleCommandQueue = next.catch(() => {});
+      return next;
+    }
+
+    async function sendCommandInternal(cmd, timeoutMs = 4500) {
       appendLog(`> ${cmd}`);
       if (state.demoMode) {
-        await new Promise(r => setTimeout(r, 75));
+        await new Promise(r => setTimeout(r, 60));
         const res = simulateCommand(cmd);
         appendLog(res);
         return res;
@@ -1068,7 +1370,7 @@
       if (!state.writeChar) throw new Error("No conectado");
 
       state.buffer = "";
-      return new Promise(async (resolve, reject) => {
+      return new Promise(async (resolve) => {
         const timer = setTimeout(() => {
           state.resolvePrompt = null;
           const partial = state.buffer.trim();
@@ -1103,6 +1405,7 @@
       device.addEventListener("gattserverdisconnected", () => {
         stopAutoPoll();
         stopKeepAlive();
+        stopPerfTimer();
         setConnectedUI(false, "Desconectado");
         showToast("Carista desconectado");
       });
@@ -1185,6 +1488,7 @@
         document.getElementById("hudVolt").textContent = voltClean;
         const vNum = parseFloat(voltStr);
         document.getElementById("lowVoltWarning").classList.toggle("hidden", isNaN(vNum) || vNum >= 12.0);
+        updateBatteryHealth(vNum);
 
         let rpmVal = 0;
         const rpmRaw = (await sendCommand("010C")).replace(/\s+/g, "");
@@ -1245,6 +1549,70 @@
           document.getElementById("valLoad").textContent = `${loadVal} %`;
         }
 
+        let oilTempVal = null;
+        if (!unsupportedPids.has("015C")) {
+          try {
+            const oilRaw = (await sendCommand("015C")).replace(/\s+/g, "");
+            const idxOil = oilRaw.indexOf("415C");
+            if (idxOil !== -1 && oilRaw.length >= idxOil + 6) {
+              oilTempVal = parseInt(oilRaw.slice(idxOil + 4, idxOil + 6), 16) - 40;
+            } else if (!state.demoMode && (oilRaw.includes("NODATA") || oilRaw.includes("7F01"))) {
+              unsupportedPids.add("015C");
+              document.getElementById("badgeOilTemp").textContent = "N/D";
+            }
+          } catch {}
+        }
+        if (oilTempVal !== null) {
+          document.getElementById("valOilTemp").textContent = `${oilTempVal} °C`;
+          const bOil = document.getElementById("badgeOilTemp");
+          if (oilTempVal < 75) {
+            bOil.textContent = "Frío";
+            bOil.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-500/15 text-sky-300";
+          } else if (oilTempVal <= 115) {
+            bOil.textContent = "Óptimo";
+            bOil.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/15 text-emerald-300";
+          } else {
+            bOil.textContent = "Alto";
+            bOil.className = "px-1.5 py-0.5 rounded text-[9px] font-semibold bg-red-500/20 text-red-300";
+          }
+        }
+
+        let transTempVal = null;
+        if (state.demoMode || state.brand === "vag") {
+          try {
+            if (!state.demoMode) await sendCommand("ATSH 7E1");
+            const trRaw = (await sendCommand("22 10 12")).replace(/\s+/g, "");
+            if (!state.demoMode) await sendCommand("ATSH 7DF");
+            const idxTr = trRaw.indexOf("621012");
+            if (idxTr !== -1 && trRaw.length >= idxTr + 10) {
+              transTempVal = parseInt(trRaw.slice(idxTr + 8, idxTr + 10), 16);
+            }
+          } catch {}
+        }
+        if (transTempVal !== null) {
+          document.getElementById("valTransTemp").textContent = `${transTempVal} °C`;
+          const bTr = document.getElementById("badgeTransTemp");
+          if (transTempVal > 110) {
+            bTr.textContent = "Caliente";
+            bTr.className = "px-2 py-0.5 rounded-md text-[10px] font-semibold bg-red-500/20 text-red-300";
+          } else {
+            bTr.textContent = "Normal";
+            bTr.className = "px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300";
+          }
+        }
+
+        const thermWarn = document.getElementById("thermalWarning");
+        const thermText = document.getElementById("thermalWarningText");
+        if (tempVal > 108 || (oilTempVal !== null && oilTempVal > 120)) {
+          thermWarn.classList.remove("hidden");
+          thermText.textContent = "Alerta de sobretemperatura: refrigera el motor en ralentí antes de apagar.";
+        } else if (tempVal > 0 && tempVal < 65 && (thrVal > 60 || rpmVal > 3200)) {
+          thermWarn.classList.remove("hidden");
+          thermText.textContent = "Motor aún frío (< 65 °C): evita exigir aceleración alta hasta alcanzar temperatura óptima.";
+        } else {
+          thermWarn.classList.add("hidden");
+        }
+
         if (state.recordingCsv) {
           state.csvRows.push([
             new Date().toISOString(),
@@ -1294,6 +1662,15 @@
       document.getElementById("keepAliveLabel").textContent = "Keep-Alive (3E 00): OFF";
     }
 
+    function stopPerfTimer() {
+      if (state.perfTimer) {
+        clearInterval(state.perfTimer);
+        state.perfTimer = null;
+      }
+      state.perfState = "idle";
+      document.getElementById("btnArmPerf").textContent = "Armar 0–100";
+    }
+
     function decodeDTCs(raw) {
       const clean = raw.replace(/\s+/g, "").toUpperCase();
       if (clean.includes("NODATA") || clean === "4300") return [];
@@ -1324,7 +1701,7 @@
       return vin.length >= 10 ? vin : null;
     }
 
-    function parseLcHex(hexStr) {
+    function parseLcHex(hexStr, setAsOriginal = false) {
       const tokens = hexStr.trim().replace(/[^0-9A-Fa-f]/g, " ").trim().split(/\s+/).filter(Boolean);
       const bytes = [];
       tokens.forEach(tok => {
@@ -1335,6 +1712,7 @@
       });
       if (bytes.length) {
         state.lcBytes = bytes;
+        if (setAsOriginal) state.lcOriginalBytes = [...bytes];
         if (state.lcActiveByte >= bytes.length) state.lcActiveByte = 0;
       }
       renderLongCodingEditor();
@@ -1343,19 +1721,37 @@
     function renderLongCodingEditor() {
       const byteTabs = document.getElementById("lcByteTabs");
       const bitGrid = document.getElementById("lcBitGrid");
+      const diffBox = document.getElementById("lcDiffBox");
       const hexOut = state.lcBytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
 
       document.getElementById("lcOutputHex").textContent = hexOut;
       document.getElementById("lcHexInput").value = hexOut;
       document.getElementById("lcHeaderBadge").textContent = `CAN ${state.lcTargetHeader}`;
 
+      const diffs = [];
       byteTabs.innerHTML = state.lcBytes.map((b, idx) => {
         const active = idx === state.lcActiveByte;
         const hex = b.toString(16).toUpperCase().padStart(2, "0");
+        const orig = state.lcOriginalBytes[idx];
+        const changed = orig !== undefined && orig !== b;
+        if (changed) {
+          diffs.push(`Byte ${idx}: 0x${orig.toString(16).toUpperCase().padStart(2, "0")} → 0x${hex}`);
+        }
         return `<button data-byte="${idx}" class="lc-byte-btn px-2.5 py-1.5 rounded-xl text-xs mono shrink-0 border transition ${
-          active ? "bg-cyan-600/25 border-cyan-400 text-cyan-200 font-bold" : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
+          active
+            ? "bg-cyan-600/25 border-cyan-400 text-cyan-200 font-bold"
+            : changed
+              ? "bg-amber-500/20 border-amber-400 text-amber-200 font-semibold"
+              : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
         }">B${idx}: ${hex}</button>`;
       }).join("");
+
+      if (diffs.length) {
+        diffBox.textContent = `Cambios vs. original: ${diffs.join(" | ")}`;
+        diffBox.classList.remove("hidden");
+      } else {
+        diffBox.classList.add("hidden");
+      }
 
       byteTabs.querySelectorAll(".lc-byte-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1485,7 +1881,7 @@
             const idx = clean.indexOf("620600");
             if (idx !== -1 && clean.length > idx + 6) {
               state.lcTargetHeader = item.header;
-              parseLcHex(clean.slice(idx + 6));
+              parseLcHex(clean.slice(idx + 6), true);
               showToast("Backup guardado y cargado en el Editor Long Coding");
             } else {
               showToast("Lectura guardada en respaldo");
@@ -1550,6 +1946,7 @@
       if (state.demoMode) {
         stopAutoPoll();
         stopKeepAlive();
+        stopPerfTimer();
         state.demoMode = false;
         btnDemo.classList.remove("border-amber-500", "text-amber-300");
         setConnectedUI(false, "Desconectado");
@@ -1602,6 +1999,73 @@
       } catch {
         showToast("Usa rotación horizontal para vista ampliada");
       }
+    });
+
+    document.getElementById("btnArmPerf").addEventListener("click", () => {
+      if (state.perfState !== "idle") {
+        stopPerfTimer();
+        document.getElementById("perfStatus").textContent = "Estado: Detenido.";
+        return;
+      }
+      state.perfState = "armed";
+      state.perfHit60 = false;
+      state.perfPeakBoost = 0;
+      document.getElementById("perf060").textContent = "-- s";
+      document.getElementById("perf0100").textContent = "-- s";
+      document.getElementById("perfPeakBoost").textContent = "-- bar";
+      document.getElementById("btnArmPerf").textContent = "Detener";
+      document.getElementById("perfStatus").textContent = "Estado: Armado — acelera para iniciar cronómetro.";
+
+      state.perfTimer = setInterval(async () => {
+        if (!state.connected) { stopPerfTimer(); return; }
+        const spdRaw = (await sendCommand("010D")).replace(/\s+/g, "");
+        const idx = spdRaw.indexOf("410D");
+        let spd = 0;
+        if (idx !== -1 && spdRaw.length >= idx + 6) {
+          spd = parseInt(spdRaw.slice(idx + 4, idx + 6), 16);
+        }
+        document.getElementById("hudSpeed").textContent = String(spd);
+
+        const mapRaw = (await sendCommand("010B")).replace(/\s+/g, "");
+        const idxMap = mapRaw.indexOf("410B");
+        if (idxMap !== -1 && mapRaw.length >= idxMap + 6) {
+          const boost = Math.max(0, (parseInt(mapRaw.slice(idxMap + 4, idxMap + 6), 16) - 101) / 100);
+          if (boost > state.perfPeakBoost) {
+            state.perfPeakBoost = boost;
+            document.getElementById("perfPeakBoost").textContent = `${boost.toFixed(2)} bar`;
+          }
+        }
+
+        if (state.perfState === "armed" && spd > 0) {
+          state.perfState = "running";
+          state.perfStartMs = performance.now();
+          state.perfSamples = [{ t: 0, spd: 0, boost: 0 }];
+          document.getElementById("perfStatus").textContent = "Estado: Midiendo...";
+        } else if (state.perfState === "running") {
+          const elapsedNum = (performance.now() - state.perfStartMs) / 1000;
+          const elapsed = elapsedNum.toFixed(2);
+          state.perfSamples.push({ t: Number(elapsed), spd, boost: Number(state.perfPeakBoost.toFixed(2)) });
+          if (!state.perfHit60 && spd >= 60) {
+            state.perfHit60 = true;
+            state.perfLast060 = elapsed;
+            document.getElementById("perf060").textContent = `${elapsed} s`;
+          }
+          if (spd >= 100) {
+            document.getElementById("perf0100").textContent = `${elapsed} s`;
+            document.getElementById("perfStatus").textContent = `Completado: 0–100 km/h en ${elapsed} s`;
+            savePerfRun({
+              date: new Date().toLocaleString("es-CL", { hour12: false }),
+              brand: BRAND_PROFILES[state.brand].badge,
+              t060: state.perfLast060 || "--",
+              t0100: elapsed,
+              peakBoost: state.perfPeakBoost.toFixed(2),
+              samples: state.perfSamples.slice()
+            });
+            stopPerfTimer();
+            showToast(`0–100 km/h: ${elapsed} s`);
+          }
+        }
+      }, 300);
     });
 
     document.getElementById("btnRecordCsv").addEventListener("click", () => {
@@ -1726,27 +2190,70 @@
     });
 
     document.getElementById("btnScanAllModules").addEventListener("click", async () => {
+      const profile = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
       const grid = document.getElementById("moduleScanGrid");
+      const progWrap = document.getElementById("autoScanProgressWrap");
+      const progBar = document.getElementById("autoScanProgressBar");
+      const progStatus = document.getElementById("autoScanStatus");
+      const progPct = document.getElementById("autoScanPct");
+
       grid.classList.remove("hidden");
-      grid.innerHTML = `<div class="col-span-full text-xs text-blue-300 mono">Escaneando módulos VW Taos...</div>`;
+      progWrap.classList.remove("hidden");
+      grid.innerHTML = "";
       await sendCommand("ATSP6");
 
       const results = [];
-      for (const m of VW_MODULES) {
+      const mods = profile.modules;
+      for (let i = 0; i < mods.length; i++) {
+        const m = mods[i];
+        const pct = Math.round(((i + 1) / mods.length) * 100);
+        progStatus.textContent = `Escaneando ${m.name} (${m.header})...`;
+        progPct.textContent = `${pct}%`;
+        progBar.style.width = `${pct}%`;
+
         await sendCommand(`ATSH ${m.header}`);
-        const res = await sendCommand("19 02 AF");
-        const clean = res.replace(/\s+/g, "").toUpperCase();
-        const ok = clean.includes("5902FF") || clean === "5902";
-        results.push({ name: m.name, header: m.header, status: ok ? "Sin fallas" : res, clean: ok });
+        const partRaw = await sendCommand(m.partCmd);
+        const dtcRaw = await sendCommand(m.dtcCmd);
+        const clean = dtcRaw.replace(/\s+/g, "").toUpperCase();
+        const ok = clean.includes("5902FF") || clean === "5902" || clean === "4300" || clean.includes("NODATA");
+        const decoded = m.dtcCmd === "03" ? decodeDTCs(dtcRaw) : [];
+        const statusText = ok ? "Sin fallas" : (decoded.length ? decoded.map(c => `${c} (${DTC_DICT[c] || "Ver manual"})`).join(", ") : dtcRaw);
+        results.push({ name: m.name, header: m.header, part: partRaw.slice(0, 26), status: statusText, clean: ok });
       }
+      await sendCommand("ATSH 7DF");
 
       grid.innerHTML = results.map(r => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
-          <span class="font-medium text-slate-200 truncate">${r.name}</span>
-          <span class="px-2 py-0.5 rounded-md text-[11px] mono shrink-0 ${r.clean ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}">${r.status}</span>
+        <div class="flex flex-col gap-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-200 truncate">${r.name}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] mono shrink-0 ${r.clean ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}">${r.status}</span>
+          </div>
+          <div class="text-[10px] text-slate-500 mono truncate">CAN ${r.header} · ID: ${r.part}</div>
         </div>
       `).join("");
+
+      const lines = [
+        `AUTO-SCAN CARISTA PRO v5.0`,
+        `Fecha: ${new Date().toLocaleString("es-CL", { hour12: false })}`,
+        `Perfil: ${profile.title}`,
+        `VIN: ${state.vin || "No leído"}`,
+        `----------------------------------------`,
+        ...results.map(r => `[${r.clean ? "OK" : "FALLA"}] ${r.name} (CAN ${r.header}) -> ${r.status} | Part: ${r.part}`)
+      ];
+      state.lastAutoScanReport = lines.join("\n");
+      document.getElementById("btnExportAutoScan").disabled = false;
+      progStatus.textContent = `Auto-Scan completado (${mods.length} módulos)`;
       showToast("Escaneo multimódulo finalizado");
+    });
+
+    document.getElementById("btnExportAutoScan").addEventListener("click", () => {
+      if (!state.lastAutoScanReport) return;
+      const blob = new Blob([state.lastAutoScanReport], { type: "text/plain;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `autoscan_${state.brand}_${Date.now()}.txt`;
+      a.click();
+      showToast("Informe Auto-Scan descargado");
     });
 
     document.getElementById("btnFullBackup").addEventListener("click", async () => {
@@ -1771,9 +2278,14 @@
       await sendCommand("ATSH 7DF");
       const raw = await sendCommand("03");
       const codes = decodeDTCs(raw);
-      document.getElementById("dtcList").textContent = codes.length
-        ? `Fallas encontradas (${codes.length}): ${codes.join(", ")}`
-        : "Sin códigos de falla almacenados (0 DTCs).";
+      if (!codes.length) {
+        document.getElementById("dtcList").textContent = "Sin códigos de falla almacenados (0 DTCs).";
+      } else {
+        document.getElementById("dtcList").innerHTML = codes.map(c => {
+          const desc = DTC_DICT[c] || "Código específico del fabricante (consultar manual VAG)";
+          return `<div class="py-1 border-b border-slate-800/60 last:border-0"><strong class="text-amber-300">${c}</strong> — ${desc}</div>`;
+        }).join("");
+      }
     });
 
     document.getElementById("btnClearDtc").addEventListener("click", () => {
@@ -1815,8 +2327,8 @@
     });
 
     document.getElementById("btnParseLc").addEventListener("click", () => {
-      parseLcHex(document.getElementById("lcHexInput").value);
-      showToast("Bytes cargados en el editor");
+      parseLcHex(document.getElementById("lcHexInput").value, true);
+      showToast("Bytes cargados como base en el editor");
     });
 
     document.getElementById("btnApplyLc").addEventListener("click", () => {
@@ -1940,12 +2452,161 @@
       }).catch(() => {});
     }
 
+    let perfChartInstance = null;
+
+    function applyBrandProfile(brandKey) {
+      const key = BRAND_PROFILES[brandKey] ? brandKey : "vag";
+      state.brand = key;
+      const p = BRAND_PROFILES[key];
+      document.getElementById("brandProfileSelect").value = key;
+      document.getElementById("vehicleBrandBadge").textContent = p.badge;
+      document.getElementById("vehicleTitle").textContent = p.title;
+      document.getElementById("vehicleTip").innerHTML = p.tip;
+      document.getElementById("btnScanAllModules").textContent = p.scanBtn;
+      document.getElementById("nonVagCodingNotice").classList.toggle("hidden", key === "vag");
+      try { localStorage.setItem(BRAND_STORAGE_KEY, key); } catch {}
+    }
+
+    function loadPerfRuns() {
+      try {
+        const raw = localStorage.getItem(PERF_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.perfRuns = parsed;
+        }
+      } catch {}
+      renderPerfHistory();
+    }
+
+    function savePerfRun(run) {
+      state.perfRuns.unshift(run);
+      state.perfRuns = state.perfRuns.slice(0, 10);
+      try { localStorage.setItem(PERF_STORAGE_KEY, JSON.stringify(state.perfRuns)); } catch {}
+      renderPerfHistory();
+    }
+
+    function renderPerfChart(run) {
+      const wrap = document.getElementById("perfChartWrap");
+      if (!run || !run.samples || !run.samples.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      const ctx = document.getElementById("perfHistoryChart").getContext("2d");
+      if (perfChartInstance) perfChartInstance.destroy();
+      perfChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: run.samples.map(s => `${s.t}s`),
+          datasets: [{
+            label: `Velocidad (km/h) · ${run.t0100}s`,
+            data: run.samples.map(s => s.spd),
+            borderColor: "#22d3ee",
+            backgroundColor: "rgba(34,211,238,0.12)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.4)" } },
+            y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(51,65,85,0.4)" } }
+          }
+        }
+      });
+    }
+
+    function renderPerfHistory() {
+      const list = document.getElementById("perfHistoryList");
+      const summary = document.getElementById("perfBestSummary");
+      if (!state.perfRuns.length) {
+        summary.textContent = "Sin corridas guardadas aún. Completa un 0–100 para registrar tu mejor marca.";
+        list.innerHTML = "";
+        document.getElementById("perfChartWrap").classList.add("hidden");
+        return;
+      }
+      const best = state.perfRuns.reduce((a, b) => (parseFloat(a.t0100) <= parseFloat(b.t0100) ? a : b));
+      summary.innerHTML = `Mejor marca: <strong class="text-emerald-300 mono">${best.t0100} s</strong> (0–60: ${best.t060} s · Boost: ${best.peakBoost} bar)`;
+      list.innerHTML = state.perfRuns.map((r, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="min-w-0">
+            <span class="font-bold text-cyan-300 mono">${r.t0100} s</span>
+            <span class="text-slate-400 ml-2">0–60: ${r.t060} s · ${r.brand} · ${r.date}</span>
+          </div>
+          <button data-run-idx="${idx}" class="view-run-btn px-2 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 shrink-0">Ver curva</button>
+        </div>
+      `).join("");
+      list.querySelectorAll(".view-run-btn").forEach(btn => {
+        btn.addEventListener("click", () => renderPerfChart(state.perfRuns[Number(btn.dataset.runIdx)]));
+      });
+      renderPerfChart(state.perfRuns[0]);
+    }
+
+    document.getElementById("brandProfileSelect").addEventListener("change", (e) => {
+      applyBrandProfile(e.target.value);
+      showToast(`Perfil cambiado a ${BRAND_PROFILES[state.brand].title}`);
+    });
+
+    document.getElementById("btnClearPerfHistory").addEventListener("click", () => {
+      state.perfRuns = [];
+      try { localStorage.removeItem(PERF_STORAGE_KEY); } catch {}
+      renderPerfHistory();
+      showToast("Historial de corridas limpiado");
+    });
+
+    function runActuatorTest(label, header, didPayload) {
+      openModal({
+        title: `Test de Actuador: ${label}`,
+        desc: "Asegúrate de tener el vehículo detenido, freno de mano puesto y área del motor despejada.",
+        showEdit: true,
+        header,
+        payload: didPayload,
+        onConfirm: async ({ header: h, payload: p }) => {
+          if (!state.demoMode && p.includes("[")) {
+            showToast("Ingresa los bytes exactos de actuador 2F para tu módulo.");
+            return;
+          }
+          document.getElementById("actuatorStatus").textContent = `Ejecutando ${label}...`;
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${h}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(p);
+          document.getElementById("actuatorStatus").textContent = `${label}: ${res}`;
+          showToast(`${label} ejecutado`);
+        }
+      });
+    }
+
+    document.getElementById("btnActFan").addEventListener("click", () => runActuatorTest("Electroventilador", "7E0", "2F [DID_Ventilador] 03 01"));
+    document.getElementById("btnActLights").addEventListener("click", () => runActuatorTest("Destello Luces", "70E", "2F [DID_Luces] 03 01"));
+    document.getElementById("btnActCluster").addEventListener("click", () => runActuatorTest("Test de Agujas", "714", "2F [DID_Agujas] 03 01"));
+    document.getElementById("btnActStop").addEventListener("click", async () => {
+      await sendCommand("ATSH 7DF");
+      await sendCommand("3E 00");
+      document.getElementById("actuatorStatus").textContent = "Estado: Actuadores detenidos (Return Control).";
+      showToast("Actuadores detenidos");
+    });
+
+    try {
+      const savedBrand = localStorage.getItem(BRAND_STORAGE_KEY);
+      if (savedBrand && BRAND_PROFILES[savedBrand]) applyBrandProfile(savedBrand);
+    } catch {}
+    loadPerfRuns();
     loadMaintenance();
     loadBackups();
     renderLongCodingEditor();
     renderVwCards();
     lucide.createIcons();
   </script>
-  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js"); }</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
