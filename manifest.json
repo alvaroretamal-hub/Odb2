@@ -1,6 +1,6 @@
 {
-  "name": "Carista Taos Pro",
-  "short_name": "Taos OBD",
+  "name": "OBD Studio Pro",
+  "short_name": "OBD Studio",
   "description": "Diagnóstico OBD2 y Coding UDS para Volkswagen Taos",
   "start_url": "./index.html",
   "scope": "./",

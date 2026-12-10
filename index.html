@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Pro v6.4 · Cobertura Total VIN, WMI y Guías de Reparación</title>
+  <title>OBD Studio Pro v6.4 · Diagnóstico Multi-Marca, HUD, Dyno y Coding</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -59,9 +59,9 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
+            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">OBD Studio Pro</h1>
             <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v6.4</span>
-            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · ULTIMATE</span>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MULTI-MARCA · PRO</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
             <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
@@ -125,7 +125,7 @@
     <div id="reconnectBanner" class="hidden rounded-2xl p-3 bg-blue-500/10 border border-blue-500/30 text-blue-200 text-xs flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <i data-lucide="bluetooth-searching" class="w-4 h-4 text-blue-400 shrink-0"></i>
-        <span id="reconnectLabel" class="truncate">Adaptador Carista guardado listo.</span>
+        <span id="reconnectLabel" class="truncate">Adaptador OBD2 guardado listo.</span>
       </div>
       <button id="btnQuickReconnect" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shrink-0">
         Reconectar
@@ -412,7 +412,7 @@
           </div>
         </div>
         <div id="dtcList" class="text-xs text-slate-400 bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 mono">
-          Conecta el Carista o activa el modo Demo para escanear fallas.
+          Conecta tu adaptador OBD2 o activa el modo Demo para escanear fallas.
         </div>
         <div id="moduleScanGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
         <div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2">
@@ -697,7 +697,7 @@
             <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
             <span>Salud de Batería y Alternador</span>
           </h2>
-          <p id="batteryHealthDesc" class="text-xs text-slate-400 mt-0.5">Conecta el Carista o activa Demo para evaluar el voltaje en vivo.</p>
+          <p id="batteryHealthDesc" class="text-xs text-slate-400 mt-0.5">Conecta tu adaptador OBD2 o activa Demo para evaluar el voltaje en vivo.</p>
         </div>
         <span id="batteryHealthBadge" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
           Sin lectura
@@ -1744,7 +1744,7 @@
         stopKeepAlive();
         stopPerfTimer();
         setConnectedUI(false, "Desconectado");
-        showToast("Carista desconectado");
+        showToast("Adaptador OBD2 desconectado");
       });
 
       const server = await device.gatt.connect();
@@ -1779,7 +1779,7 @@
       });
 
       document.getElementById("reconnectBanner").classList.add("hidden");
-      setConnectedUI(true, `Conectado: ${device.name || "Carista"}`);
+      setConnectedUI(true, `Conectado: ${device.name || "OBD2"}`);
       for (const cmd of ["ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]) {
         await sendCommand(cmd);
       }
@@ -1818,7 +1818,7 @@
       try {
         state.demoMode = false;
         btnDemo.classList.remove("border-amber-500", "text-amber-300");
-        statusText.textContent = "Buscando Carista...";
+        statusText.textContent = "Buscando adaptador OBD2...";
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
           optionalServices: [SERVICE_UUID, "0000ffe0-0000-1000-8000-00805f9b34fb"]
@@ -2286,7 +2286,7 @@
       container.querySelectorAll(".vw-action").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!state.connected) {
-            showToast("Conecta el Carista o activa el modo Demo primero.");
+            showToast("Conecta tu adaptador OBD2 o activa el modo Demo primero.");
             return;
           }
           const item = TAOS_UNLOCKS.find(x => x.id === btn.dataset.id);
@@ -2700,7 +2700,7 @@
       `).join("");
 
       const lines = [
-        `AUTO-SCAN CARISTA PRO v5.0`,
+        `AUTO-SCAN OBD STUDIO PRO v6.4`,
         `Fecha: ${new Date().toLocaleString("es-CL", { hour12: false })}`,
         `Perfil: ${profile.title}`,
         `VIN: ${state.vin || "No leído"}`,
@@ -2913,7 +2913,7 @@
       document.getElementById("bleWarning").classList.remove("hidden");
     } else if (navigator.bluetooth.getDevices) {
       navigator.bluetooth.getDevices().then(devs => {
-        const found = devs.find(d => d.name && d.name.toLowerCase().includes("carista"));
+        const found = devs.find(d => d.name && /carista|obd|elm|vlink|veepeak/i.test(d.name));
         if (found) {
           state.savedDevice = found;
           document.getElementById("reconnectLabel").textContent = `${found.name} listo para reconexión rápida.`;
@@ -3419,9 +3419,9 @@
 
     document.getElementById("btnPrintReport").addEventListener("click", () => {
       const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
-      const reportHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe Inspección Carista Pro</title>
+      const reportHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe Inspección OBD Studio Pro</title>
       <style>body{font-family:system-ui,sans-serif;padding:28px;color:#0f172a;max-width:820px;margin:auto}h1{font-size:20px;margin-bottom:4px}.meta{color:#475569;font-size:13px;margin-bottom:18px}.box{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:14px}pre{background:#f8fafc;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap}</style></head>
-      <body><h1>Informe de Inspección Vehicular · Carista Pro v6.0</h1>
+      <body><h1>Informe de Inspección Vehicular · OBD Studio Pro v6.4</h1>
       <div class="meta">Fecha: ${new Date().toLocaleString("es-CL", { hour12: false })} | Perfil: ${p.title} | VIN: ${state.vin || "No leído"} | Odómetro: ${state.odometer.toLocaleString("es-CL")} km</div>
       <div class="box"><strong>Batería / Alternador:</strong> ${document.getElementById("batteryHealthBadge").textContent} — ${document.getElementById("batteryHealthDesc").textContent}</div>
       <div class="box"><strong>Revisión Técnica (I/M 0101):</strong> ${state.lastImSummary}</div>
