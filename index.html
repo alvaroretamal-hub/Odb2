@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>OBD Studio Pro v6.4 · Diagnóstico Multi-Marca, HUD, Dyno y Coding</title>
+  <title>OBD Studio Pro v7.1 · UDS Aceite/Temp VW, Unidades OBDeleven y Multi-Marca</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -60,7 +60,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">OBD Studio Pro</h1>
-            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v6.4</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v7.1</span>
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MULTI-MARCA · PRO</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
@@ -572,7 +572,71 @@
     <!-- TAB 3: VOLKSWAGEN TAOS UNLOCKS / LONG CODING WITH VISUAL DIFF -->
     <section id="tab-vw" class="tab-panel hidden space-y-4">
       <div id="nonVagCodingNotice" class="hidden rounded-2xl border border-blue-500/35 bg-blue-500/10 p-3 text-xs text-blue-200">
-        <strong>Modo Multi-Marca activo:</strong> La codificación Long Coding (2E 06 00) es exclusiva de vehículos Grupo VAG (VW/Audi/SEAT/Škoda). Para tu marca seleccionada puedes usar Telemetría, HUD 0–100, Auto-Scan y Diagnóstico completo en las otras pestañas.
+        <strong>Modo Multi-Marca activo:</strong> La codificación Long Coding (2E 06 00) es exclusiva de vehículos Grupo VAG (VW/Audi/SEAT/Škoda). Puedes igualmente explorar las Unidades de Control de tu marca abajo.
+      </div>
+
+      <!-- OBDeleven-style Control Units Grid & Module Inspector -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-blue-400"></i>
+              <span>Unidades de Control (Estilo OBDeleven)</span>
+            </h2>
+            <p class="text-xs text-slate-400">Toca cualquier módulo para ver info HW/SW, leer/borrar fallas individuales, adaptaciones o Long Coding.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PRO · Sin Créditos</span>
+        </div>
+
+        <div id="controlUnitsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+        <!-- Selected Module Inspector -->
+        <div id="moduleInspector" class="hidden rounded-2xl bg-slate-950/80 border border-blue-500/35 p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div id="modInspTitle" class="text-sm font-bold text-white">--</div>
+              <div id="modInspMeta" class="text-[11px] mono text-slate-400">CAN -- · Security PIN sugerido: --</div>
+            </div>
+            <button id="btnModReadInfo" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600/25 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 disabled:opacity-40 transition">
+              Leer Info HW/SW
+            </button>
+          </div>
+
+          <div id="modInspInfoBox" class="text-[11px] mono text-slate-300 bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+            Selecciona "Leer Info HW/SW" para consultar número de parte, software y hardware.
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="btnModReadDtc" disabled class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white disabled:opacity-40 transition">
+              Fallas Módulo
+            </button>
+            <button id="btnModClearDtc" disabled class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 disabled:opacity-40 transition">
+              Borrar Módulo
+            </button>
+            <button id="btnModReadLc" disabled class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 disabled:opacity-40 transition">
+              Cargar Coding
+            </button>
+            <button id="btnModUsePin" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 transition">
+              Aplicar PIN 27
+            </button>
+          </div>
+
+          <!-- UDS Adaptations (22 / 2E) -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="text-xs font-semibold text-slate-200">Adaptaciones UDS (Leer `22` / Escribir `2E`)</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="adaptDidInput" type="text" placeholder="DID (ej: 06 00 o F1 90)" value="06 00" class="w-32 px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white uppercase" />
+              <input id="adaptValInput" type="text" placeholder="Nuevo Hex (ej: 07 A4...)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-xl text-xs mono bg-slate-900 border border-slate-700 text-white uppercase" />
+              <button id="btnModReadAdapt" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
+                Leer 22
+              </button>
+              <button id="btnModWriteAdapt" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600/25 hover:bg-purple-600/35 border border-purple-500/40 text-purple-200 disabled:opacity-40 transition">
+                Escribir 2E
+              </button>
+            </div>
+            <div id="modAdaptResult" class="text-[11px] mono text-slate-400"></div>
+          </div>
+        </div>
       </div>
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -684,7 +748,25 @@
         </div>
       </div>
 
-      <!-- Unlocks Grid -->
+      <!-- OBDeleven-style Change Log with 1-Tap Revert -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>Historial de Cambios (Estilo OBDeleven)</span>
+          </div>
+          <button id="btnClearChangeLog" class="px-2 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+            Limpiar
+          </button>
+        </div>
+        <div id="changeLogList" class="space-y-1.5 text-xs text-slate-400">Sin modificaciones registradas aún.</div>
+      </div>
+
+      <!-- One-Click Apps Grid -->
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">One-Click Apps · VW Taos</h3>
+        <span class="text-[11px] text-emerald-300 font-semibold">Ilimitadas · 0 Créditos</span>
+      </div>
       <div id="vwCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
@@ -913,6 +995,7 @@
     const BRAND_STORAGE_KEY = "carista_obd_brand_v5";
     const PERF_STORAGE_KEY = "carista_obd_perf_runs_v5";
     const GARAGE_STORAGE_KEY = "carista_obd_garage_v6";
+    const CHANGELOG_STORAGE_KEY = "obd_studio_changelog_v7";
 
     const BRAND_PROFILES = {
       vag: {
@@ -1250,7 +1333,7 @@
       perfTimer: null,
       perfState: "idle", // idle | armed | running
       perfStartMs: 0,
-      perfPeakBoost: 0, perfPeakHp: 0, perfPeakNm: 0, perfPrevSpd: 0, perfPrevMs: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '', lastImSummary: 'Sin lectura', garage: [],
+      perfPeakBoost: 0, perfPeakHp: 0, perfPeakNm: 0, perfPrevSpd: 0, perfPrevMs: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '', lastImSummary: 'Sin lectura', garage: [], selectedModule: null, moduleStates: {}, changeLog: [], vwOilMethod: null,
       perfHit60: false,
       recordingCsv: false,
       csvRows: [],
@@ -1500,7 +1583,7 @@
     }
 
     function setConnectedUI(isReady, label) {
-      if (!isReady) unsupportedPids.clear();
+      if (!isReady) { unsupportedPids.clear(); state.vwOilMethod = null; }
       state.connected = isReady;
       statusDot.className = "w-2 h-2 rounded-full " + (isReady ? (state.demoMode ? "bg-amber-400" : "bg-emerald-400") : "bg-slate-500");
       statusText.textContent = label;
@@ -1512,7 +1595,7 @@
         "btnScanAllModules", "btnSendConsole", "btnReadVin",
         "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
         "btnRecordCsv", "btnFullBackup", "btnArmPerf",
-        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop", "btnReadiness", "btnFreezeFrame", "btnMode06", "btnDiscoverCan", "btnCalThrottle", "btnCalSas", "btnCalAbsBleed"
+        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop", "btnReadiness", "btnFreezeFrame", "btnMode06", "btnDiscoverCan", "btnCalThrottle", "btnCalSas", "btnCalAbsBleed", "btnModReadInfo", "btnModReadDtc", "btnModClearDtc", "btnModReadLc", "btnModReadAdapt", "btnModWriteAdapt"
       ].forEach(id => {
         document.getElementById(id).disabled = !isReady;
       });
@@ -1678,6 +1761,9 @@
       if (c === "19 02 AF") return "59 02 FF";
       if (c === "22 F1 90") return "62 F1 90 33 56 57 5A 5A 5A 35 47 5A 4B 4D 30 30 30 30 30 31";
       if (c === "22 F1 87") return "62 F1 87 35 51 30 39 33 37 30 38 36 42 4B";
+      if (c === "22 F1 89") return "62 F1 89 30 33 34 32";
+      if (c === "22 F1 91") return "62 F1 91 48 31 35";
+      if (c === "14 FF FF FF" || c === "14FFFFFF") return "54 (Fallas del módulo borradas)";
       if (c === "22 06 00") return "62 06 00 07 A4 0A 00 00 00 00 00";
       if (c.startsWith("31")) return "71 01 00 (Rutina iniciada OK)";
       if (c.startsWith("2E")) {
@@ -1834,6 +1920,7 @@
     async function pollTelemetry() {
       if (!state.connected) return;
       try {
+        if (!state.demoMode) await sendCommand("ATSH 7DF");
         const voltStr = await sendCommand("ATRV");
         const voltClean = voltStr.includes("V") ? voltStr : `${voltStr} V`;
         document.getElementById("valVolt").textContent = voltClean;
@@ -1876,8 +1963,28 @@
         }
 
         let tempVal = 0;
-        const tmpRaw = (await sendCommand("0105")).replace(/\s+/g, "");
-        const idxTmp = tmpRaw.indexOf("4105");
+        let tmpRaw = (await sendCommand("0105")).replace(/\s+/g, "");
+        let idxTmp = tmpRaw.indexOf("4105");
+        if (idxTmp === -1 && !state.demoMode) {
+          try {
+            await sendCommand("ATSH 7E0");
+            const rCool = (await sendCommand("0105")).replace(/\s+/g, "");
+            if (rCool.includes("4105")) {
+              tmpRaw = rCool;
+              idxTmp = rCool.indexOf("4105");
+            } else {
+              const rUdsCool = (await sendCommand("22 F4 05")).replace(/\s+/g, "");
+              const iUds = rUdsCool.indexOf("62F405");
+              if (iUds !== -1 && rUdsCool.length >= iUds + 8) {
+                tempVal = parseInt(rUdsCool.slice(iUds + 6, iUds + 8), 16) - 40;
+                document.getElementById("valTemp").textContent = `${tempVal} °C`;
+                document.getElementById("hudTemp").textContent = `${tempVal} °C`;
+              }
+            }
+          } finally {
+            await sendCommand("ATSH 7DF");
+          }
+        }
         if (idxTmp !== -1 && tmpRaw.length >= idxTmp + 6) {
           tempVal = parseInt(tmpRaw.slice(idxTmp + 4, idxTmp + 6), 16) - 40;
           document.getElementById("valTemp").textContent = `${tempVal} °C`;
@@ -1910,9 +2017,47 @@
               oilTempVal = parseInt(oilRaw.slice(idxOil + 4, idxOil + 6), 16) - 40;
             } else if (!state.demoMode && (oilRaw.includes("NODATA") || oilRaw.includes("7F01"))) {
               unsupportedPids.add("015C");
-              document.getElementById("badgeOilTemp").textContent = "N/D";
             }
           } catch {}
+        }
+        if (oilTempVal === null && !state.demoMode && state.brand === "vag" && !unsupportedPids.has("VW_OIL_UDS")) {
+          const vwProbes = state.vwOilMethod ? [state.vwOilMethod] : [
+            { header: "7E0", cmd: "22 F4 5C", tag: "62F45C", mode: "m40" },
+            { header: "7E0", cmd: "22 11 4A", tag: "62114A", mode: "k10" },
+            { header: "714", cmd: "22 20 2E", tag: "62202E", mode: "m58" }
+          ];
+          try {
+            for (const pr of vwProbes) {
+              await sendCommand(`ATSH ${pr.header}`);
+              const r = (await sendCommand(pr.cmd)).replace(/\s+/g, "");
+              const idx = r.indexOf(pr.tag);
+              if (idx !== -1) {
+                const payloadHex = r.slice(idx + pr.tag.length);
+                if (pr.mode === "m40" && payloadHex.length >= 2) {
+                  oilTempVal = parseInt(payloadHex.slice(0, 2), 16) - 40;
+                } else if (pr.mode === "k10" && payloadHex.length >= 4) {
+                  const raw16 = (parseInt(payloadHex.slice(0, 2), 16) * 256) + parseInt(payloadHex.slice(2, 4), 16);
+                  oilTempVal = Math.round((raw16 * 0.1) - 273.15);
+                } else if (pr.mode === "m58" && payloadHex.length >= 2) {
+                  oilTempVal = parseInt(payloadHex.slice(0, 2), 16) - 58;
+                }
+                if (oilTempVal !== null && oilTempVal > -30 && oilTempVal < 180) {
+                  state.vwOilMethod = pr;
+                  break;
+                } else {
+                  oilTempVal = null;
+                }
+              }
+            }
+            if (oilTempVal === null && !state.vwOilMethod) {
+              unsupportedPids.add("VW_OIL_UDS");
+              document.getElementById("badgeOilTemp").textContent = "UDS N/D";
+            }
+          } finally {
+            await sendCommand("ATSH 7DF");
+          }
+        } else if (oilTempVal === null && unsupportedPids.has("015C") && state.brand !== "vag") {
+          document.getElementById("badgeOilTemp").textContent = "N/D";
         }
         if (oilTempVal !== null) {
           document.getElementById("valOilTemp").textContent = `${oilTempVal} °C`;
@@ -2331,7 +2476,9 @@
                 await sendCommand(`ATSH ${header}`);
                 await sendCommand("10 03");
                 const res = await sendCommand(payload);
-                showToast(`Respuesta ECU: ${res}`);
+                const prevHex = state.lcOriginalBytes.map(b => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+          addChangeLogEntry({ module: `CAN ${header}`, type: "Long Coding", oldVal: prevHex, newVal: payload, header });
+          showToast(`Respuesta ECU: ${res}`);
               }
             });
           }
@@ -2684,6 +2831,7 @@
         const decoded = m.dtcCmd === "03" ? decodeDTCs(dtcRaw) : [];
         const statusText = ok ? "Sin fallas" : (decoded.length ? decoded.map(c => `${c} (${DTC_DICT[c] || "Ver manual"})`).join(", ") : dtcRaw);
         const firstCode = decoded.length ? decoded[0] : "";
+        state.moduleStates[m.header || m.name] = ok ? "ok" : "fault";
         results.push({ name: m.name, header: m.header, part: partRaw.slice(0, 26), status: statusText, clean: ok, firstCode });
       }
       await sendCommand("ATSH 7DF");
@@ -2710,6 +2858,7 @@
       state.lastAutoScanReport = lines.join("\n");
       document.getElementById("btnExportAutoScan").disabled = false;
       progStatus.textContent = `Auto-Scan completado (${mods.length} módulos)`;
+      renderControlUnitsGrid();
       showToast("Escaneo multimódulo finalizado");
     });
 
@@ -2952,6 +3101,7 @@
       const models = p.models || [{ name: p.title, mass: 1400, proto: p.protocol || "ATSP0" }];
       mSel.innerHTML = models.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
       applyModelSelection(0);
+      renderControlUnitsGrid();
       try { localStorage.setItem(BRAND_STORAGE_KEY, key); } catch {}
     }
 
@@ -3480,6 +3630,222 @@
       }
     });
 
+    const VAG_PIN_MAP = { "70E": "31347", "714": "20103", "773": "20103", "713": "40168", "7E0": "27971", "746": "20103", "710": "20103", "712": "19249" };
+
+    function renderControlUnitsGrid() {
+      const grid = document.getElementById("controlUnitsGrid");
+      const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
+      const mods = p.modules || [];
+      grid.innerHTML = mods.map((m, idx) => {
+        const code = (m.name.split("·")[0] || m.header || "OBD").trim().slice(0, 4);
+        const st = state.moduleStates[m.header || m.name];
+        const dotCls = st === "ok" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" : (st === "fault" ? "bg-red-500/20 text-red-300 border-red-500/50" : "bg-slate-800 text-slate-300 border-slate-700");
+        const active = state.selectedModule && state.selectedModule.name === m.name ? "ring-2 ring-blue-500" : "";
+        return `
+          <button data-cu-idx="${idx}" class="cu-btn flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-left transition ${active}">
+            <span class="w-9 h-9 rounded-full border flex items-center justify-center text-[11px] font-extrabold mono shrink-0 ${dotCls}">${code}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white truncate">${m.name}</div>
+              <div class="text-[10px] mono text-slate-400">CAN ${m.header || "Auto"}</div>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".cu-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = mods[Number(btn.dataset.cuIdx)];
+          if (!m) return;
+          state.selectedModule = m;
+          const pin = VAG_PIN_MAP[m.header] || "31347";
+          document.getElementById("moduleInspector").classList.remove("hidden");
+          document.getElementById("modInspTitle").textContent = m.name;
+          document.getElementById("modInspMeta").textContent = `CAN ${m.header || "Auto"} · Security PIN sugerido: ${pin}`;
+          document.getElementById("modInspInfoBox").textContent = `Módulo ${m.name} listo para inspección.`;
+          if (m.header) {
+            state.lcTargetHeader = m.header;
+            document.getElementById("lcHeaderBadge").textContent = `CAN ${m.header}`;
+          }
+          renderControlUnitsGrid();
+        });
+      });
+    }
+
+    function loadChangeLog() {
+      try {
+        const raw = localStorage.getItem(CHANGELOG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.changeLog = parsed;
+        }
+      } catch {}
+      renderChangeLog();
+    }
+
+    function addChangeLogEntry(entry) {
+      state.changeLog.unshift({ ...entry, time: new Date().toLocaleString("es-CL", { hour12: false }) });
+      state.changeLog = state.changeLog.slice(0, 20);
+      try { localStorage.setItem(CHANGELOG_STORAGE_KEY, JSON.stringify(state.changeLog)); } catch {}
+      renderChangeLog();
+    }
+
+    function renderChangeLog() {
+      const list = document.getElementById("changeLogList");
+      if (!state.changeLog.length) {
+        list.textContent = "Sin modificaciones registradas aún.";
+        return;
+      }
+      list.innerHTML = state.changeLog.map((c, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${c.module} · ${c.type} <span class="text-slate-500 font-normal">(${c.time})</span></div>
+            <div class="text-[11px] mono text-slate-400 truncate">Antes: ${c.oldVal}</div>
+          </div>
+          <button data-cl-idx="${idx}" class="revert-cl-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 shrink-0">
+            Revertir
+          </button>
+        </div>`).join("");
+
+      list.querySelectorAll(".revert-cl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = state.changeLog[Number(btn.dataset.clIdx)];
+          if (!c) return;
+          if (!state.connected) { showToast("Conecta el adaptador o activa Demo para revertir."); return; }
+          openModal({
+            title: `Revertir ${c.module} (${c.type})`,
+            desc: `Se restaurará el valor anterior guardado el ${c.time}.`,
+            showEdit: true,
+            header: c.header || "714",
+            payload: c.type === "Long Coding" ? `2E 06 00 ${c.oldVal}` : c.oldVal,
+            onConfirm: async ({ header, payload }) => {
+              await sendCommand("ATSP6");
+              await sendCommand(`ATSH ${header}`);
+              await sendCommand("10 03");
+              const res = await sendCommand(payload);
+              showToast(`Revertido: ${res}`);
+            }
+          });
+        });
+      });
+    }
+
+    document.getElementById("btnClearChangeLog").addEventListener("click", () => {
+      state.changeLog = [];
+      try { localStorage.removeItem(CHANGELOG_STORAGE_KEY); } catch {}
+      renderChangeLog();
+      showToast("Historial de cambios limpiado");
+    });
+
+    document.getElementById("btnModUsePin").addEventListener("click", () => {
+      const m = state.selectedModule;
+      const pin = (m && VAG_PIN_MAP[m.header]) || "31347";
+      document.getElementById("secPinInput").value = pin;
+      showToast(`PIN ${pin} cargado en Security 27`);
+    });
+
+    document.getElementById("btnModReadInfo").addEventListener("click", async () => {
+      const m = state.selectedModule;
+      if (!m) return;
+      await sendCommand("ATSP6");
+      if (m.header) await sendCommand(`ATSH ${m.header}`);
+      const part = await sendCommand("22 F1 87");
+      const sw = await sendCommand("22 F1 89");
+      const hw = await sendCommand("22 F1 91");
+      document.getElementById("modInspInfoBox").innerHTML = `Part: ${part}<br>SW: ${sw}<br>HW: ${hw}`;
+      showToast(`Info leída de ${m.name}`);
+    });
+
+    document.getElementById("btnModReadDtc").addEventListener("click", async () => {
+      const m = state.selectedModule;
+      if (!m) return;
+      await sendCommand("ATSP6");
+      if (m.header) await sendCommand(`ATSH ${m.header}`);
+      const res = await sendCommand(m.dtcCmd || "19 02 AF");
+      const clean = res.replace(/\s+/g, "").toUpperCase();
+      const ok = clean.includes("5902FF") || clean === "5902" || clean === "4300";
+      state.moduleStates[m.header || m.name] = ok ? "ok" : "fault";
+      renderControlUnitsGrid();
+      document.getElementById("modInspInfoBox").textContent = ok ? "0 fallas almacenadas en este módulo." : `Respuesta DTC: ${res}`;
+    });
+
+    document.getElementById("btnModClearDtc").addEventListener("click", () => {
+      const m = state.selectedModule;
+      if (!m) return;
+      openModal({
+        title: `Borrar fallas de ${m.name}`,
+        desc: "Enviará el comando UDS 14 FF FF FF únicamente a esta Unidad de Control.",
+        onConfirm: async () => {
+          await sendCommand("ATSP6");
+          if (m.header) await sendCommand(`ATSH ${m.header}`);
+          const res = await sendCommand("14 FF FF FF");
+          state.moduleStates[m.header || m.name] = "ok";
+          renderControlUnitsGrid();
+          document.getElementById("modInspInfoBox").textContent = `Fallas borradas: ${res}`;
+          showToast("Fallas del módulo borradas");
+        }
+      });
+    });
+
+    document.getElementById("btnModReadLc").addEventListener("click", async () => {
+      const m = state.selectedModule;
+      if (!m) return;
+      await sendCommand("ATSP6");
+      if (m.header) await sendCommand(`ATSH ${m.header}`);
+      await sendCommand("10 03");
+      const res = await sendCommand("22 06 00");
+      const clean = res.replace(/\s+/g, "").toUpperCase();
+      const idx = clean.indexOf("620600");
+      const hex = idx !== -1 ? clean.slice(idx + 6).match(/.{1,2}/g)?.join(" ") : "07 A4 0A 00 00 00 00 00";
+      if (hex) {
+        document.getElementById("lcHexInput").value = hex;
+        parseLcHex(hex, true);
+        showToast("Long Coding cargado al editor visual");
+      }
+    });
+
+    document.getElementById("btnModReadAdapt").addEventListener("click", async () => {
+      const m = state.selectedModule;
+      const did = document.getElementById("adaptDidInput").value.trim();
+      if (!m || !did) return;
+      await sendCommand("ATSP6");
+      if (m.header) await sendCommand(`ATSH ${m.header}`);
+      await sendCommand("10 03");
+      const res = await sendCommand(`22 ${did}`);
+      document.getElementById("modAdaptResult").textContent = `Lectura DID ${did}: ${res}`;
+      const clean = res.replace(/\s+/g, "").toUpperCase();
+      const didNoSpace = did.replace(/\s+/g, "").toUpperCase();
+      const idx = clean.indexOf("62" + didNoSpace);
+      if (idx !== -1) {
+        const valBytes = clean.slice(idx + 2 + didNoSpace.length).match(/.{1,2}/g)?.join(" ") || "";
+        document.getElementById("adaptValInput").value = valBytes;
+        document.getElementById("adaptValInput").dataset.prevVal = valBytes;
+      }
+    });
+
+    document.getElementById("btnModWriteAdapt").addEventListener("click", () => {
+      const m = state.selectedModule;
+      const did = document.getElementById("adaptDidInput").value.trim();
+      const val = document.getElementById("adaptValInput").value.trim();
+      if (!m || !did || !val) { showToast("Lee el DID e ingresa el valor hexadecimal primero."); return; }
+      const prevVal = document.getElementById("adaptValInput").dataset.prevVal || val;
+      openModal({
+        title: `Escribir Adaptación en ${m.name}`,
+        desc: `Se escribirá DID ${did} con valor ${val} (respaldo previo guardado en Historial de Cambios).`,
+        showEdit: true,
+        header: m.header || "714",
+        payload: `2E ${did} ${val}`,
+        onConfirm: async ({ header, payload }) => {
+          await sendCommand("ATSP6");
+          await sendCommand(`ATSH ${header}`);
+          await sendCommand("10 03");
+          const res = await sendCommand(payload);
+          addChangeLogEntry({ module: m.name, type: `Adaptación ${did}`, oldVal: `2E ${did} ${prevVal}`, newVal: payload, header });
+          document.getElementById("modAdaptResult").textContent = `Escritura: ${res}`;
+          showToast(`Adaptación: ${res}`);
+        }
+      });
+    });
+
+    loadChangeLog();
     loadGarage();
     loadPerfRuns();
     loadMaintenance();
