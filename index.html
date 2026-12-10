@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Pro v5.0 · Multi-Marca, HUD, 0-100, Auto-Scan y Coding</title>
+  <title>Carista Pro v6.2 · Catálogo Completo Multi-Marca y Modelos</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -60,7 +60,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
-            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40 shrink-0">v5.0</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v6.2</span>
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · ULTIMATE</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
@@ -147,7 +147,7 @@
     </div>
 
     <!-- Vehicle Summary Banner (Multi-Marca) -->
-    <div class="glass-card-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="glass-card-elevated rounded-2xl p-4 flex flex-col gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shrink-0">
           <span id="vehicleBrandBadge" class="text-xs font-extrabold tracking-wider text-blue-400">VW</span>
@@ -159,15 +159,40 @@
             <span id="oilCountdownBadge" class="px-2 py-0.5 rounded-md text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Aceite: al día</span>
           </div>
           <p id="vehicleTip" class="text-[11px] text-slate-400 mt-0.5">Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.</p>
+          <p id="vinDecodedInfo" class="hidden text-[11px] text-cyan-300 mt-0.5 mono"></p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <select id="garageSelect" aria-label="Garaje guardado" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200 max-w-[145px]">
+          <option value="">Garaje (0)</option>
+        </select>
+        <button id="btnSaveGarage" title="Guardar auto actual en Garaje" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 transition">
+          + Garaje
+        </button>
         <select id="brandProfileSelect" aria-label="Marca del vehículo" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200">
-          <option value="vag">VW / Audi / SEAT (MQB)</option>
+          <option value="vag">VW / Audi / SEAT / Škoda</option>
+          <option value="mazda">Mazda (Todos los modelos)</option>
           <option value="toyota">Toyota / Lexus</option>
+          <option value="nissan">Nissan / Infiniti</option>
+          <option value="honda">Honda / Acura</option>
+          <option value="subaru">Subaru</option>
+          <option value="suzuki">Suzuki / Mitsubishi</option>
           <option value="gm">Chevrolet / GM</option>
           <option value="hyundai">Hyundai / Kia</option>
-          <option value="generic">Genérico OBD2 (2008+)</option>
+          <option value="ford">Ford</option>
+          <option value="euro">Peugeot / Citroën / Renault / Fiat</option>
+          <option value="china">MG / Chery / Haval / Changan / Maxus</option>
+          <option value="generic">Genérico OBD2 (Universal)</option>
+        </select>
+        <select id="modelSelect" aria-label="Modelo del vehículo" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-amber-300 max-w-[210px]">
+          <option value="0">Taos (2021–2024 MQB)</option>
+        </select>
+        <select id="protocolSelect" aria-label="Protocolo OBD2" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-cyan-300">
+          <option value="ATSP0">Protocolo: Auto (ATSP0)</option>
+          <option value="ATSP6">CAN 11-bit (ATSP6)</option>
+          <option value="ATSP3">ISO 9141-2 (ATSP3 · 323)</option>
+          <option value="ATSP5">KWP2000 Fast (ATSP5 · BT-50)</option>
+          <option value="ATSP1">J1850 PWM (ATSP1 · Ford)</option>
         </select>
         <button id="btnReadVin" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
           Leer VIN
@@ -315,6 +340,35 @@
         </div>
       </div>
 
+      <!-- Fuel Trims, O2 & Consumption Card -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i>
+            <span class="text-xs font-semibold text-white">Inyección, Consumo y Mezcla (STFT / LTFT)</span>
+          </div>
+          <span id="fuelTrimBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Sin lectura</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase text-slate-400">Consumo</div>
+            <div id="valFuelEcon" class="text-sm font-bold text-cyan-300 mono mt-0.5">-- km/L</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase text-slate-400">STFT (0106)</div>
+            <div id="valStft" class="text-sm font-bold text-white mono mt-0.5">-- %</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase text-slate-400">LTFT (0107)</div>
+            <div id="valLtft" class="text-sm font-bold text-white mono mt-0.5">-- %</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase text-slate-400">Sonda O2 (0114)</div>
+            <div id="valO2" class="text-sm font-bold text-emerald-300 mono mt-0.5">-- V</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Live History Chart -->
       <div class="glass-card rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
@@ -361,6 +415,35 @@
           Conecta el Carista o activa el modo Demo para escanear fallas.
         </div>
         <div id="moduleScanGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+        <div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2">
+          <button id="btnReadiness" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 disabled:opacity-40 transition">
+            Revisión Técnica (0101)
+          </button>
+          <button id="btnFreezeFrame" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 disabled:opacity-40 transition">
+            Freeze Frame (02)
+          </button>
+          <button id="btnMode06" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 disabled:opacity-40 transition">
+            Modo 06 (Misfire/Cat)
+          </button>
+          <button id="btnDiscoverCan" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 disabled:opacity-40 transition">
+            Descubrir ECUs CAN
+          </button>
+          <button id="btnPrintReport" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            Informe Pre-Compra
+          </button>
+        </div>
+        <div id="proDiagBox" class="hidden text-xs text-slate-300 bg-slate-950/75 rounded-xl p-3 border border-slate-800 space-y-1.5"></div>
+        <!-- Manual & Mazda 17-Pin Blink Code Decoder -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-300">Traductor de Averías (OBD2 P0/P1 o Destellos Mazda 17-pin):</span>
+            <div class="flex items-center gap-1.5">
+              <input id="manualDtcInput" type="text" placeholder="Ej: P0087, P0400 o 12" class="w-40 px-2.5 py-1 rounded-lg text-xs mono bg-slate-950 border border-slate-700 text-white uppercase" />
+              <button id="btnLookupDtc" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition">Traducir</button>
+            </div>
+          </div>
+          <div id="manualDtcResult" class="hidden text-xs bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-slate-200"></div>
+        </div>
       </div>
     </section>
 
@@ -432,7 +515,15 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-300 bg-slate-900/60 rounded-xl px-3 py-2 border border-slate-800">
+          <span>Peso del vehículo (Dyno Virtual):</span>
+          <div class="flex items-center gap-1.5">
+            <input id="dynoMassInput" type="number" min="700" max="3500" step="10" value="1420" class="w-20 px-2 py-1 rounded-lg text-xs mono bg-slate-950 border border-slate-700 text-white text-right" />
+            <span class="text-slate-400">kg</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
             <div class="text-[10px] uppercase text-slate-400">0–60 km/h</div>
             <div id="perf060" class="text-lg font-extrabold text-white mono mt-0.5">-- s</div>
@@ -444,6 +535,14 @@
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
             <div class="text-[10px] uppercase text-slate-400">Pico Boost</div>
             <div id="perfPeakBoost" class="text-lg font-extrabold text-emerald-300 mono mt-0.5">-- bar</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-[10px] uppercase text-slate-400">Potencia Dyno</div>
+            <div id="perfPeakHp" class="text-lg font-extrabold text-amber-300 mono mt-0.5">-- HP</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 col-span-2 sm:col-span-1">
+            <div class="text-[10px] uppercase text-slate-400">Torque Est.</div>
+            <div id="perfPeakNm" class="text-lg font-extrabold text-purple-300 mono mt-0.5">-- Nm</div>
           </div>
         </div>
         <div id="perfStatus" class="text-xs text-slate-400 mono">Estado: Esperando armado.</div>
@@ -700,6 +799,31 @@
         </div>
         <div id="actuatorStatus" class="text-xs text-slate-400 mono">Estado: Sin pruebas activas.</div>
       </div>
+
+      <!-- Calibraciones Avanzadas de Taller -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-semibold text-white flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>
+            <span>Calibraciones Avanzadas de Taller</span>
+          </h3>
+          <p class="text-xs text-slate-400">Asistentes UDS guiados para calibración tras limpieza o reparación (requiere motor detenido y contacto ON).</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnCalThrottle" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Cuerpo Aceleración</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 01 · Aprendizaje ralentí</div>
+          </button>
+          <button id="btnCalSas" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Sensor Dirección (SAS)</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 44/03 · Poner 0°</div>
+          </button>
+          <button id="btnCalAbsBleed" disabled class="p-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left disabled:opacity-40 transition">
+            <div class="text-xs font-bold text-white">Purga Electrónica ABS</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Módulo 03 · Rutina hidráulica</div>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: ELM327 / UDS CONSOLE -->
@@ -788,13 +912,24 @@
     const BACKUP_STORAGE_KEY = "carista_taos_backups_v1";
     const BRAND_STORAGE_KEY = "carista_obd_brand_v5";
     const PERF_STORAGE_KEY = "carista_obd_perf_runs_v5";
+    const GARAGE_STORAGE_KEY = "carista_obd_garage_v6";
 
     const BRAND_PROFILES = {
       vag: {
         badge: "VW",
-        title: "Volkswagen Taos / Grupo VAG",
+        title: "Volkswagen / Audi / SEAT / Škoda",
         tip: "Tip MQB: contacto ON y <strong>capó abierto</strong> para permitir escritura en módulos.",
-        scanBtn: "Escaneo Completo VW",
+        scanBtn: "Escaneo Completo VAG",
+        protocol: "ATSP6",
+        models: [
+          { name: "VW Taos (2021–2024 MQB)", mass: 1420, proto: "ATSP6", sfd2: false },
+          { name: "VW Taos Facelift (2025+ SFD2)", mass: 1440, proto: "ATSP6", sfd2: true },
+          { name: "VW Tiguan / Golf / Jetta / Vento", mass: 1480, proto: "ATSP6", sfd2: false },
+          { name: "VW Polo / Virtus / T-Cross / Nivus", mass: 1230, proto: "ATSP6", sfd2: false },
+          { name: "VW Amarok / Saveiro / Gol", mass: 1950, proto: "ATSP0", sfd2: false },
+          { name: "Audi A3 / A4 / Q3 / Q5", mass: 1560, proto: "ATSP6", sfd2: false },
+          { name: "SEAT León / Arona / Ateca / Škoda", mass: 1320, proto: "ATSP6", sfd2: false }
+        ],
         modules: [
           { name: "01 · Motor (ECU)", header: "7E0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
           { name: "02 · Caja Tiptronic/DSG", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
@@ -807,11 +942,41 @@
           { name: "5F · Infotainment MIB3", header: "773", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
         ]
       },
+      mazda: {
+        badge: "MAZ",
+        title: "Mazda (SKYACTIV y Legacy)",
+        tip: "Para <strong>BT-50 2009</strong> y <strong>323 2002</strong> usa Protocolo Auto (ATSP0) o ISO 9141/KWP2000; si el 323 no tiene línea K, usa el traductor de destellos abajo.",
+        scanBtn: "Escaneo Completo Mazda",
+        protocol: "ATSP0",
+        isLegacy: true,
+        models: [
+          { name: "Mazda BT-50 (2006–2011 · J97M)", mass: 1950, proto: "ATSP0", legacy: true },
+          { name: "Mazda 323 / Protegé (1998–2003)", mass: 1120, proto: "ATSP3", legacy: true },
+          { name: "Mazda BT-50 Pro (2012–2020)", mass: 2050, proto: "ATSP6", legacy: false },
+          { name: "Mazda 2 / Mazda 3 / Mazda 6 (SKYACTIV)", mass: 1320, proto: "ATSP6", legacy: false },
+          { name: "Mazda CX-3 / CX-30 / CX-5 / CX-9", mass: 1580, proto: "ATSP6", legacy: false }
+        ],
+        modules: [
+          { name: "PCM · Motor OBD2/CAN", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "ABS / DSC (SKYACTIV)", header: "760", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "IC · Tablero (SKYACTIV)", header: "720", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "BCM · Carrocería (SKYACTIV)", header: "726", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
       toyota: {
         badge: "TOY",
-        title: "Toyota / Lexus (CAN)",
+        title: "Toyota / Lexus",
         tip: "Perfil Toyota/Lexus: lectura OBD2 + módulos CAN híbrido, transmisión y ABS/VSC.",
         scanBtn: "Escaneo Completo Toyota",
+        protocol: "ATSP0",
+        models: [
+          { name: "Hilux / Fortuner / SW4", mass: 2050, proto: "ATSP0" },
+          { name: "Corolla / Corolla Cross / Yaris", mass: 1340, proto: "ATSP6" },
+          { name: "RAV4 / C-HR / Prius Híbrido", mass: 1580, proto: "ATSP6" },
+          { name: "4Runner / Land Cruiser / Prado", mass: 2150, proto: "ATSP0" },
+          { name: "Lexus UX / NX / RX", mass: 1750, proto: "ATSP6" }
+        ],
         modules: [
           { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
           { name: "HV / Transmisión", header: "7E2", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
@@ -820,11 +985,89 @@
           { name: "Main Body ECU", header: "750", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
         ]
       },
+      nissan: {
+        badge: "NIS",
+        title: "Nissan / Infiniti",
+        tip: "Perfil Nissan/Infiniti: lectura ECM, caja CVT/AT (Jatco), ABS/VDC y BCM.",
+        scanBtn: "Escaneo Completo Nissan",
+        protocol: "ATSP0",
+        models: [
+          { name: "NP300 Navara / Frontier", mass: 1980, proto: "ATSP6" },
+          { name: "Qashqai / X-Trail / Kicks", mass: 1480, proto: "ATSP6" },
+          { name: "Versa / Sentra / March / Tiida", mass: 1180, proto: "ATSP0" },
+          { name: "Pathfinder / Murano / Terrano", mass: 1920, proto: "ATSP0" }
+        ],
+        modules: [
+          { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión CVT/AT", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "ABS / VDC", header: "7B7", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "BCM / IPDM", header: "745", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      honda: {
+        badge: "HON",
+        title: "Honda / Acura",
+        tip: "Perfil Honda/Acura: lectura PGM-FI, transmisión CVT/AT, VSA/ABS y tablero.",
+        scanBtn: "Escaneo Completo Honda",
+        protocol: "ATSP0",
+        models: [
+          { name: "Civic / Accord / City", mass: 1320, proto: "ATSP0" },
+          { name: "CR-V / HR-V / WR-V", mass: 1520, proto: "ATSP6" },
+          { name: "Pilot / Ridgeline / Fit", mass: 1850, proto: "ATSP0" }
+        ],
+        modules: [
+          { name: "PGM-FI · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión CVT/AT", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "VSA / ABS", header: "7B0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "Gauge / Body Control", header: "7C0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      subaru: {
+        badge: "SUB",
+        title: "Subaru",
+        tip: "Perfil Subaru: lectura ECM Boxer, Lineartronic CVT, VDC/ABS y BIU.",
+        scanBtn: "Escaneo Completo Subaru",
+        protocol: "ATSP0",
+        models: [
+          { name: "Forester / Outback / XV (Crosstrek)", mass: 1560, proto: "ATSP6" },
+          { name: "Impreza / WRX / Legacy", mass: 1450, proto: "ATSP0" }
+        ],
+        modules: [
+          { name: "ECM · Motor Boxer", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Lineartronic CVT", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "VDC / ABS", header: "7B0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "BIU · Body Integrated", header: "7C0", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      suzuki: {
+        badge: "SUZ",
+        title: "Suzuki / Mitsubishi",
+        tip: "Perfil Suzuki/Mitsubishi: lectura Motor, CVT/AT y diagnóstico estándar OBD2.",
+        scanBtn: "Escaneo Completo Suzuki/Mitsu",
+        protocol: "ATSP0",
+        models: [
+          { name: "Suzuki Swift / Baleno / Ignis", mass: 980, proto: "ATSP6" },
+          { name: "Suzuki Vitara / S-Cross / Jimny", mass: 1220, proto: "ATSP6" },
+          { name: "Mitsubishi L200 / Montero Sport", mass: 1960, proto: "ATSP0" },
+          { name: "Mitsubishi Outlander / ASX / Lancer", mass: 1490, proto: "ATSP0" }
+        ],
+        modules: [
+          { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión CVT/AT", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "7DF · Broadcast OBD2", header: "7DF", partCmd: "09 02", dtcCmd: "03" }
+        ]
+      },
       gm: {
         badge: "GM",
         title: "Chevrolet / General Motors",
         tip: "Perfil GM/Chevrolet: lectura de ECM, TCM y módulo de chasis/frenos vía CAN.",
         scanBtn: "Escaneo Completo GM",
+        protocol: "ATSP0",
+        models: [
+          { name: "Onix / Tracker / Groove / Cruze", mass: 1260, proto: "ATSP6" },
+          { name: "Silverado / Colorado / D-Max", mass: 2100, proto: "ATSP6" },
+          { name: "Sail / Spark / Aveo / Captiva", mass: 1150, proto: "ATSP0" }
+        ],
         modules: [
           { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
           { name: "TCM · Transmisión", header: "7E2", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
@@ -833,9 +1076,16 @@
       },
       hyundai: {
         badge: "H/K",
-        title: "Hyundai / Kia (CAN)",
+        title: "Hyundai / Kia",
         tip: "Perfil Hyundai/Kia: lectura Powertrain, Caja Automática, ABS y Cluster.",
         scanBtn: "Escaneo Completo H/K",
+        protocol: "ATSP0",
+        models: [
+          { name: "Hyundai Tucson / Santa Fe / Creta", mass: 1580, proto: "ATSP6" },
+          { name: "Hyundai Accent / Elantra / i20 / i30", mass: 1220, proto: "ATSP0" },
+          { name: "Kia Sportage / Sorento / Seltos", mass: 1620, proto: "ATSP6" },
+          { name: "Kia Rio / Morning / Cerato / Soluto", mass: 1150, proto: "ATSP0" }
+        ],
         modules: [
           { name: "ECU · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
           { name: "TCU · Transmisión", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
@@ -843,11 +1093,70 @@
           { name: "CLU · Tablero", header: "7C6", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
         ]
       },
+      ford: {
+        badge: "FRD",
+        title: "Ford",
+        tip: "Perfil Ford: compatible con CAN (ATSP6) en modelos nuevos y J1850 PWM (ATSP1) en generaciones anteriores.",
+        scanBtn: "Escaneo Completo Ford",
+        protocol: "ATSP0",
+        models: [
+          { name: "Ranger / F-150 / Maverick", mass: 2050, proto: "ATSP6" },
+          { name: "Territory / Escape / Explorer / Edge", mass: 1680, proto: "ATSP6" },
+          { name: "EcoSport / Focus / Fiesta", mass: 1260, proto: "ATSP0" }
+        ],
+        modules: [
+          { name: "PCM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión", header: "7E1", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "ABS · Frenos", header: "760", partCmd: "22 F1 87", dtcCmd: "19 02 AF" },
+          { name: "BCM · Carrocería", header: "726", partCmd: "22 F1 87", dtcCmd: "19 02 AF" }
+        ]
+      },
+      euro: {
+        badge: "EUR",
+        title: "Peugeot / Citroën / Renault / Fiat",
+        tip: "Perfil Europeo/Stellantis/Renault: telemetría OBD2, I/M, batería y fallas en español.",
+        scanBtn: "Escaneo Completo Euro",
+        protocol: "ATSP0",
+        models: [
+          { name: "Peugeot 208 / 2008 / 3008 / Partner", mass: 1350, proto: "ATSP6" },
+          { name: "Citroën C3 / C4 / C5 Aircross / Berlingo", mass: 1360, proto: "ATSP6" },
+          { name: "Renault Duster / Oroch / Koleos / Clio", mass: 1380, proto: "ATSP0" },
+          { name: "Fiat Pulse / Strada / Fiorino / Ducato", mass: 1290, proto: "ATSP6" }
+        ],
+        modules: [
+          { name: "ECU · Motor OBD2", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión", header: "7E1", partCmd: "09 02", dtcCmd: "03" },
+          { name: "7DF · Broadcast OBD2", header: "7DF", partCmd: "09 02", dtcCmd: "03" }
+        ]
+      },
+      china: {
+        badge: "CHN",
+        title: "MG / Chery / Haval / Changan / Maxus",
+        tip: "Perfil Marcas Emergentes: lectura CAN ISO 15765-4 de motor, transmisión y revisión técnica.",
+        scanBtn: "Escaneo Completo CAN",
+        protocol: "ATSP6",
+        models: [
+          { name: "MG ZS / HS / MG3 / MG5", mass: 1380, proto: "ATSP6" },
+          { name: "Chery Tiggo 2 / 3 / 7 / 8 Pro", mass: 1460, proto: "ATSP6" },
+          { name: "Haval Jolion / H6 / GWM Poer", mass: 1650, proto: "ATSP6" },
+          { name: "Changan CS35 / CS55 / Hunter", mass: 1520, proto: "ATSP6" },
+          { name: "Maxus T60 / T90 / JAC", mass: 1980, proto: "ATSP6" }
+        ],
+        modules: [
+          { name: "ECM · Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
+          { name: "TCM · Transmisión", header: "7E1", partCmd: "09 02", dtcCmd: "03" },
+          { name: "7DF · Broadcast OBD2", header: "7DF", partCmd: "09 02", dtcCmd: "03" }
+        ]
+      },
       generic: {
         badge: "OBD2",
-        title: "Genérico Multi-Marca (2008+)",
-        tip: "Modo universal ISO 15765-4: telemetría, 0–100 km/h, batería/alternador y DTC estándar.",
+        title: "Genérico Multi-Marca (Universal)",
+        tip: "Modo universal ISO 15765-4 / K-Line: compatible con cualquier vehículo bencinero 2001+ o diésel 2004+.",
         scanBtn: "Escaneo Completo OBD2",
+        protocol: "ATSP0",
+        models: [
+          { name: "Auto Universal (Protocolo Auto)", mass: 1400, proto: "ATSP0" }
+        ],
         modules: [
           { name: "7DF · Broadcast OBD2", header: "7DF", partCmd: "09 02", dtcCmd: "03" },
           { name: "7E0 · ECU Motor", header: "7E0", partCmd: "09 02", dtcCmd: "03" },
@@ -879,7 +1188,44 @@
       "P0420": "Eficiencia del sistema catalítico por debajo del umbral",
       "P0441": "Flujo incorrecto del sistema de purga EVAP",
       "P0456": "Fuga muy pequeña detectada en el sistema EVAP",
-      "U0100": "Pérdida de comunicación con módulo de control del motor (ECM)"
+      "U0100": "Pérdida de comunicación con módulo de control del motor (ECM)",
+      "P0134": "Sin actividad detectada en sensor de oxígeno (Banco 1 Sensor 1)",
+      "P0138": "Voltaje alto en circuito sensor O2 (Banco 1 Sensor 2)",
+      "P0141": "Fallo en circuito calefactor del sensor O2 (Banco 1 Sensor 2)",
+      "P0325": "Fallo en circuito de sensor de detonación (Knock Sensor)",
+      "P0335": "Fallo en circuito sensor de posición del cigüeñal (CKP)",
+      "P0340": "Fallo en circuito sensor de posición del árbol de levas (CMP)",
+      "P0401": "Flujo insuficiente detectado en sistema EGR",
+      "P0500": "Fallo en sensor de velocidad del vehículo (VSS)",
+      "P0700": "Solicitud de testigo MIL desde el módulo de transmisión (TCM)",
+      "P0715": "Fallo en sensor de velocidad de turbina/entrada de transmisión",
+      "P0720": "Fallo en sensor de velocidad de salida de transmisión",
+      "P0868": "Baja presión secundaria de fluido en transmisión CVT",
+      "P1778": "Fallo en motor paso a paso (Step Motor) de transmisión CVT Nissan",
+      "P2135": "Correlación de voltaje incorrecta en sensor de mariposa/pedal (TPS)",
+      "P0087": "Presión de combustible demasiado baja en riel Common Rail (revisar filtro/SCV/bomba)",
+      "P0088": "Presión de combustible demasiado alta en riel Common Rail",
+      "P0089": "Fallo en regulador de presión de combustible / válvula SCV (típico BT-50 Diesel)",
+      "P0093": "Fuga grande detectada en el sistema de combustible de alta presión",
+      "P0101": "Rango/rendimiento fuera de límite en sensor MAF",
+      "P0102": "Señal baja en sensor de flujo de aire (MAF)",
+      "P0115": "Fallo en circuito de sensor de temperatura de refrigerante (ECT)",
+      "P0118": "Señal alta en sensor de temperatura de refrigerante (ECT)",
+      "P0190": "Fallo en circuito del sensor de presión del riel de combustible (FRP)",
+      "P0191": "Rango/rendimiento incorrecto en sensor de presión de riel (FRP)",
+      "P0200": "Fallo en circuito de inyectores",
+      "P0234": "Condición de sobrepresión en turbocompresor (wastegate/VGT)",
+      "P0380": "Fallo en circuito de bujías incandescentes / precalentadores Diesel",
+      "P0400": "Flujo incorrecto en recirculación de gases de escape (EGR)",
+      "P0404": "Válvula EGR atascada o fuera de rango",
+      "P0405": "Señal baja en sensor de posición de válvula EGR",
+      "P0620": "Fallo en circuito de control del alternador",
+      "P1180": "Fallo en sistema de suministro de combustible (bomba/presión)",
+      "P1260": "Inmovilizador PATS activado — llave no reconocida o corte de encendido",
+      "P1621": "Código de inmovilizador no coincide entre módulo y llave",
+      "P1631": "Fallo en relé principal de alimentación ECM",
+      "P2002": "Eficiencia del filtro de partículas diésel (DPF) por debajo del umbral",
+      "P2458": "Duración de regeneración del DPF excedida"
     };
 
     const DEFAULT_MAINTENANCE = [
@@ -904,7 +1250,7 @@
       perfTimer: null,
       perfState: "idle", // idle | armed | running
       perfStartMs: 0,
-      perfPeakBoost: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '',
+      perfPeakBoost: 0, perfPeakHp: 0, perfPeakNm: 0, perfPrevSpd: 0, perfPrevMs: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '', lastImSummary: 'Sin lectura', garage: [],
       perfHit60: false,
       recordingCsv: false,
       csvRows: [],
@@ -1166,7 +1512,7 @@
         "btnScanAllModules", "btnSendConsole", "btnReadVin",
         "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
         "btnRecordCsv", "btnFullBackup", "btnArmPerf",
-        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop"
+        "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop", "btnReadiness", "btnFreezeFrame", "btnMode06", "btnDiscoverCan", "btnCalThrottle", "btnCalSas", "btnCalAbsBleed"
       ].forEach(id => {
         document.getElementById(id).disabled = !isReady;
       });
@@ -1314,6 +1660,13 @@
       }
       if (c === "0104") return "41043A";
       if (c === "015C") return "415C89";
+      if (c === "0101") return "41010007E500";
+      if (c === "0106") return "410682";
+      if (c === "0107") return "41077E";
+      if (c === "0110") return "41100352";
+      if (c === "0114") return "41145A80";
+      if (c === "020200" || c === "0202") return "4202000299";
+      if (c === "0601") return "4601010A000000000064";
       if (c === "22 10 12" || c === "221012") return "62 10 12 00 58";
       if (c.startsWith("2F")) return "6F 01 03 (Actuador ejecutado)";
       if (c === "0902") return "4902013356575A5A5A35475A4B4D303030303031";
@@ -1582,6 +1935,83 @@
           } else {
             bTr.textContent = "Normal";
             bTr.className = "px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300";
+          }
+        }
+
+        // Fuel Trims, O2 & Instant Fuel Consumption
+        let stftVal = null, ltftVal = null;
+        if (!unsupportedPids.has("0106")) {
+          try {
+            const r6 = (await sendCommand("0106")).replace(/\s+/g, "");
+            const i6 = r6.indexOf("4106");
+            if (i6 !== -1 && r6.length >= i6 + 6) {
+              stftVal = ((parseInt(r6.slice(i6 + 4, i6 + 6), 16) - 128) * 100) / 128;
+              document.getElementById("valStft").textContent = `${stftVal >= 0 ? "+" : ""}${stftVal.toFixed(1)} %`;
+            } else if (!state.demoMode && (r6.includes("NODATA") || r6.includes("7F01"))) {
+              unsupportedPids.add("0106");
+            }
+          } catch {}
+        }
+        if (!unsupportedPids.has("0107")) {
+          try {
+            const r7 = (await sendCommand("0107")).replace(/\s+/g, "");
+            const i7 = r7.indexOf("4107");
+            if (i7 !== -1 && r7.length >= i7 + 6) {
+              ltftVal = ((parseInt(r7.slice(i7 + 4, i7 + 6), 16) - 128) * 100) / 128;
+              document.getElementById("valLtft").textContent = `${ltftVal >= 0 ? "+" : ""}${ltftVal.toFixed(1)} %`;
+            } else if (!state.demoMode && (r7.includes("NODATA") || r7.includes("7F01"))) {
+              unsupportedPids.add("0107");
+            }
+          } catch {}
+        }
+        if (stftVal !== null || ltftVal !== null) {
+          const totalTrim = Math.abs((stftVal || 0) + (ltftVal || 0));
+          const ftBadge = document.getElementById("fuelTrimBadge");
+          if (totalTrim <= 8) {
+            ftBadge.textContent = "Mezcla Óptima";
+            ftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          } else if ((stftVal || 0) + (ltftVal || 0) > 8) {
+            ftBadge.textContent = "Mezcla Pobre (posible fuga)";
+            ftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/35";
+          } else {
+            ftBadge.textContent = "Mezcla Rica";
+            ftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/35";
+          }
+        }
+        if (!unsupportedPids.has("0114")) {
+          try {
+            const r14 = (await sendCommand("0114")).replace(/\s+/g, "");
+            const i14 = r14.indexOf("4114");
+            if (i14 !== -1 && r14.length >= i14 + 6) {
+              const o2v = parseInt(r14.slice(i14 + 4, i14 + 6), 16) * 0.005;
+              document.getElementById("valO2").textContent = `${o2v.toFixed(2)} V`;
+            } else if (!state.demoMode && (r14.includes("NODATA") || r14.includes("7F01"))) {
+              unsupportedPids.add("0114");
+            }
+          } catch {}
+        }
+        // Instant Fuel Economy via MAF (0110) or Speed-Density fallback
+        let mafGps = null;
+        if (!unsupportedPids.has("0110")) {
+          try {
+            const r10 = (await sendCommand("0110")).replace(/\s+/g, "");
+            const i10 = r10.indexOf("4110");
+            if (i10 !== -1 && r10.length >= i10 + 8) {
+              const a = parseInt(r10.slice(i10 + 4, i10 + 6), 16);
+              const b = parseInt(r10.slice(i10 + 6, i10 + 8), 16);
+              mafGps = ((a * 256) + b) / 100;
+            } else if (!state.demoMode && (r10.includes("NODATA") || r10.includes("7F01"))) {
+              unsupportedPids.add("0110");
+            }
+          } catch {}
+        }
+        if (mafGps !== null && mafGps > 0.2) {
+          const lph = (mafGps * 3600) / (14.7 * 740);
+          if (spdVal > 3 && lph > 0) {
+            const kmPerL = Math.min(45, spdVal / lph);
+            document.getElementById("valFuelEcon").textContent = `${kmPerL.toFixed(1)} km/L`;
+          } else {
+            document.getElementById("valFuelEcon").textContent = `${lph.toFixed(1)} L/h`;
           }
         }
 
@@ -1994,9 +2424,15 @@
       state.perfState = "armed";
       state.perfHit60 = false;
       state.perfPeakBoost = 0;
+      state.perfPeakHp = 0;
+      state.perfPeakNm = 0;
+      state.perfPrevSpd = 0;
+      state.perfPrevMs = performance.now();
       document.getElementById("perf060").textContent = "-- s";
       document.getElementById("perf0100").textContent = "-- s";
       document.getElementById("perfPeakBoost").textContent = "-- bar";
+      document.getElementById("perfPeakHp").textContent = "-- HP";
+      document.getElementById("perfPeakNm").textContent = "-- Nm";
       document.getElementById("btnArmPerf").textContent = "Detener";
       document.getElementById("perfStatus").textContent = "Estado: Armado — acelera para iniciar cronómetro.";
 
@@ -2026,9 +2462,29 @@
           state.perfSamples = [{ t: 0, spd: 0, boost: 0 }];
           document.getElementById("perfStatus").textContent = "Estado: Midiendo...";
         } else if (state.perfState === "running") {
-          const elapsedNum = (performance.now() - state.perfStartMs) / 1000;
+          const nowMs = performance.now();
+          const elapsedNum = (nowMs - state.perfStartMs) / 1000;
           const elapsed = elapsedNum.toFixed(2);
-          state.perfSamples.push({ t: Number(elapsed), spd, boost: Number(state.perfPeakBoost.toFixed(2)) });
+          const dt = Math.max(0.15, (nowMs - state.perfPrevMs) / 1000);
+          const v1 = state.perfPrevSpd / 3.6;
+          const v2 = spd / 3.6;
+          const accel = Math.max(0, (v2 - v1) / dt);
+          const mass = Math.max(700, parseFloat(document.getElementById("dynoMassInput").value) || 1420);
+          const aeroDragWatts = 0.5 * 1.225 * 0.34 * 2.4 * Math.pow(v2, 3);
+          const watts = (mass * accel * v2) + aeroDragWatts;
+          const hp = Math.min(450, Math.round(watts / 745.7));
+          const nm = v2 > 1 ? Math.min(600, Math.round((watts / Math.max(120, (v2 * 65))) * 9.549)) : 0;
+          if (hp > state.perfPeakHp) {
+            state.perfPeakHp = hp;
+            document.getElementById("perfPeakHp").textContent = `${hp} HP`;
+          }
+          if (nm > state.perfPeakNm) {
+            state.perfPeakNm = nm;
+            document.getElementById("perfPeakNm").textContent = `${nm} Nm`;
+          }
+          state.perfPrevSpd = spd;
+          state.perfPrevMs = nowMs;
+          state.perfSamples.push({ t: Number(elapsed), spd, boost: Number(state.perfPeakBoost.toFixed(2)), hp });
           if (!state.perfHit60 && spd >= 60) {
             state.perfHit60 = true;
             state.perfLast060 = elapsed;
@@ -2043,6 +2499,8 @@
               t060: state.perfLast060 || "--",
               t0100: elapsed,
               peakBoost: state.perfPeakBoost.toFixed(2),
+              peakHp: state.perfPeakHp || 0,
+              peakNm: state.perfPeakNm || 0,
               samples: state.perfSamples.slice()
             });
             stopPerfTimer();
@@ -2156,7 +2614,10 @@
     document.getElementById("btnReadVin").addEventListener("click", async () => {
       const raw = await sendCommand("0902");
       const vin = decodeVinHex(raw);
-      if (vin) state.vin = vin;
+      if (vin) {
+        state.vin = vin;
+        renderVinDecoded(vin);
+      }
       document.getElementById("vinBadge").textContent = vin ? `VIN: ${vin}` : "VIN: no disponible";
       showToast(vin ? "VIN leído correctamente" : "No se pudo decodificar el VIN");
     });
@@ -2184,7 +2645,8 @@
       grid.classList.remove("hidden");
       progWrap.classList.remove("hidden");
       grid.innerHTML = "";
-      await sendCommand("ATSP6");
+      const activeProto = document.getElementById("protocolSelect").value || "ATSP0";
+      await sendCommand(activeProto);
 
       const results = [];
       const mods = profile.modules;
@@ -2195,7 +2657,7 @@
         progPct.textContent = `${pct}%`;
         progBar.style.width = `${pct}%`;
 
-        await sendCommand(`ATSH ${m.header}`);
+        if (m.header) await sendCommand(`ATSH ${m.header}`);
         const partRaw = await sendCommand(m.partCmd);
         const dtcRaw = await sendCommand(m.dtcCmd);
         const clean = dtcRaw.replace(/\s+/g, "").toUpperCase();
@@ -2259,7 +2721,10 @@
     });
 
     document.getElementById("btnReadDtc").addEventListener("click", async () => {
-      await sendCommand("ATSH 7DF");
+      const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
+      const proto = document.getElementById("protocolSelect").value || "ATSP0";
+      await sendCommand(proto);
+      if (!p.isLegacy && proto === "ATSP6") await sendCommand("ATSH 7DF");
       const raw = await sendCommand("03");
       const codes = decodeDTCs(raw);
       if (!codes.length) {
@@ -2438,16 +2903,34 @@
 
     let perfChartInstance = null;
 
+    function applyModelSelection(idx = 0) {
+      const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
+      const models = p.models || [];
+      const m = models[idx] || models[0];
+      if (!m) return;
+      document.getElementById("vehicleTitle").textContent = m.name;
+      if (m.mass) document.getElementById("dynoMassInput").value = m.mass;
+      if (m.proto) document.getElementById("protocolSelect").value = m.proto;
+      if (typeof m.sfd2 === "boolean") {
+        state.platform = m.sfd2 ? "mqb_evo" : "mqb";
+        document.getElementById("vwPlatform").value = state.platform;
+        document.getElementById("sfdNotice").classList.toggle("hidden", !m.sfd2);
+      }
+    }
+
     function applyBrandProfile(brandKey) {
       const key = BRAND_PROFILES[brandKey] ? brandKey : "vag";
       state.brand = key;
       const p = BRAND_PROFILES[key];
       document.getElementById("brandProfileSelect").value = key;
       document.getElementById("vehicleBrandBadge").textContent = p.badge;
-      document.getElementById("vehicleTitle").textContent = p.title;
       document.getElementById("vehicleTip").innerHTML = p.tip;
       document.getElementById("btnScanAllModules").textContent = p.scanBtn;
       document.getElementById("nonVagCodingNotice").classList.toggle("hidden", key === "vag");
+      const mSel = document.getElementById("modelSelect");
+      const models = p.models || [{ name: p.title, mass: 1400, proto: p.protocol || "ATSP0" }];
+      mSel.innerHTML = models.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
+      applyModelSelection(0);
       try { localStorage.setItem(BRAND_STORAGE_KEY, key); } catch {}
     }
 
@@ -2534,6 +3017,11 @@
       showToast(`Perfil cambiado a ${BRAND_PROFILES[state.brand].title}`);
     });
 
+    document.getElementById("modelSelect").addEventListener("change", (e) => {
+      applyModelSelection(Number(e.target.value) || 0);
+      showToast(`Modelo: ${document.getElementById("vehicleTitle").textContent}`);
+    });
+
     document.getElementById("btnClearPerfHistory").addEventListener("click", () => {
       state.perfRuns = [];
       try { localStorage.removeItem(PERF_STORAGE_KEY); } catch {}
@@ -2576,8 +3064,221 @@
 
     try {
       const savedBrand = localStorage.getItem(BRAND_STORAGE_KEY);
-      if (savedBrand && BRAND_PROFILES[savedBrand]) applyBrandProfile(savedBrand);
-    } catch {}
+      applyBrandProfile(savedBrand && BRAND_PROFILES[savedBrand] ? savedBrand : "vag");
+    } catch { applyBrandProfile("vag"); }
+    function renderVinDecoded(vin) {
+      const el = document.getElementById("vinDecodedInfo");
+      if (!vin || vin.length < 10) { el.classList.add("hidden"); return; }
+      const wmiMap = {
+        "3VW": "VW México", "8AW": "VW Argentina (Taos)", "WVW": "VW Alemania",
+        "JTD": "Toyota Japón", "JHM": "Honda Japón", "JN1": "Nissan Japón",
+        "JM1": "Mazda Japón", "JF1": "Subaru Japón", "JS2": "Suzuki Japón",
+        "KMH": "Hyundai Corea", "KNA": "Kia Corea", "1G1": "Chevrolet/GM USA", "3G": "GM México"
+      };
+      const yearCodes = { L:2020, M:2021, N:2022, P:2023, R:2024, S:2025, T:2026, V:2027, K:2019, J:2018 };
+      const wmi = wmiMap[vin.slice(0, 3)] || wmiMap[vin.slice(0, 2)] || `WMI ${vin.slice(0, 3)}`;
+      const yr = yearCodes[vin[9]] || "Año N/D";
+      el.textContent = `VIN Decodificado: ${wmi} · Año Modelo ${yr} · Serie ${vin.slice(11)}`;
+      el.classList.remove("hidden");
+    }
+
+    function loadGarage() {
+      try {
+        const raw = localStorage.getItem(GARAGE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.garage = parsed;
+        }
+      } catch {}
+      renderGarageSelect();
+    }
+
+    function renderGarageSelect() {
+      const sel = document.getElementById("garageSelect");
+      sel.innerHTML = `<option value="">Garaje (${state.garage.length})</option>` +
+        state.garage.map((g, i) => `<option value="${i}">${g.label}</option>`).join("");
+    }
+
+    document.getElementById("btnSaveGarage").addEventListener("click", () => {
+      const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
+      const vinShort = state.vin ? state.vin.slice(-6) : "SinVIN";
+      const label = `${p.badge} · ${vinShort} (${state.odometer.toLocaleString("es-CL")} km)`;
+      const entry = {
+        label,
+        brand: state.brand,
+        vin: state.vin || "",
+        odometer: state.odometer,
+        mass: parseInt(document.getElementById("dynoMassInput").value, 10) || 1420
+      };
+      state.garage = [entry, ...state.garage.filter(x => x.label !== label)].slice(0, 12);
+      try { localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(state.garage)); } catch {}
+      renderGarageSelect();
+      showToast("Vehículo guardado en Garaje");
+    });
+
+    document.getElementById("garageSelect").addEventListener("change", (e) => {
+      const idx = e.target.value;
+      if (idx === "") return;
+      const g = state.garage[Number(idx)];
+      if (!g) return;
+      applyBrandProfile(g.brand);
+      if (g.vin) {
+        state.vin = g.vin;
+        document.getElementById("vinBadge").textContent = `VIN: ${g.vin}`;
+        renderVinDecoded(g.vin);
+      }
+      state.odometer = g.odometer || state.odometer;
+      document.getElementById("odometerInput").value = state.odometer;
+      document.getElementById("dynoMassInput").value = g.mass || 1420;
+      saveMaintenance();
+      showToast(`Cargado: ${g.label}`);
+    });
+
+    document.getElementById("btnReadiness").addEventListener("click", async () => {
+      await sendCommand("ATSH 7DF");
+      const raw = (await sendCommand("0101")).replace(/\s+/g, "");
+      const idx = raw.indexOf("4101");
+      const box = document.getElementById("proDiagBox");
+      box.classList.remove("hidden");
+      if (idx === -1 || raw.length < idx + 12) {
+        box.innerHTML = `<div class="text-amber-300">No se pudo leer Readiness (0101): ${raw}</div>`;
+        return;
+      }
+      const b1 = parseInt(raw.slice(idx + 4, idx + 6), 16);
+      const b2 = parseInt(raw.slice(idx + 6, idx + 8), 16);
+      const b3 = parseInt(raw.slice(idx + 8, idx + 10), 16);
+      const b4 = parseInt(raw.slice(idx + 10, idx + 12), 16);
+      const milOn = (b1 & 0x80) !== 0;
+      const dtcCnt = b1 & 0x7F;
+      const monitors = [
+        { name: "Misfire", supported: (b2 & 0x01) !== 0, ready: (b2 & 0x10) === 0 },
+        { name: "Sistema Combustible", supported: (b2 & 0x02) !== 0, ready: (b2 & 0x20) === 0 },
+        { name: "Componentes", supported: (b2 & 0x04) !== 0, ready: (b2 & 0x40) === 0 },
+        { name: "Catalizador", supported: (b3 & 0x01) !== 0, ready: (b4 & 0x01) === 0 },
+        { name: "Sensor O2", supported: (b3 & 0x20) !== 0, ready: (b4 & 0x20) === 0 },
+        { name: "Sistema EVAP", supported: (b3 & 0x04) !== 0, ready: (b4 & 0x04) === 0 }
+      ].filter(m => m.supported);
+      const allReady = !milOn && dtcCnt === 0 && monitors.every(m => m.ready);
+      state.lastImSummary = allReady ? "APTO Revisión Técnica (todos los monitores listos)" : "NO APTO / Monitores incompletos o MIL encendido";
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <strong class="text-white">Monitores Revisión Técnica (0101)</strong>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${allReady ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">${allReady ? "APTO" : "REVISAR"}</span>
+        </div>
+        <div class="text-slate-400">Check Engine (MIL): ${milOn ? "ENCENDIDO" : "Apagado"} · DTCs activos: ${dtcCnt}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
+          ${monitors.map(m => `<div class="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex justify-between"><span>${m.name}</span><span class="${m.ready ? "text-emerald-300" : "text-amber-300"}">${m.ready ? "Listo" : "Pend."}</span></div>`).join("")}
+        </div>`;
+      showToast("Monitores I/M evaluados");
+    });
+
+    document.getElementById("btnFreezeFrame").addEventListener("click", async () => {
+      await sendCommand("ATSH 7DF");
+      const raw = (await sendCommand("020200")).replace(/\s+/g, "");
+      const box = document.getElementById("proDiagBox");
+      box.classList.remove("hidden");
+      const idx = raw.indexOf("4202");
+      if (idx === -1 || raw.length < idx + 10) {
+        box.innerHTML = `<div class="text-slate-400">Sin Freeze Frame almacenado (02 02): ${raw}</div>`;
+        return;
+      }
+      const hexCode = raw.slice(idx + 6, idx + 10);
+      const prefixes = { "0": "P0", "1": "P1", "2": "P2", "3": "P3" };
+      const dtc = hexCode === "0000" ? "Sin DTC congelado" : ((prefixes[hexCode[0]] || "P0") + hexCode.slice(1));
+      box.innerHTML = `<strong class="text-amber-300">Freeze Frame (Modo 02):</strong> Código disparador <span class="mono text-white">${dtc}</span> (${DTC_DICT[dtc] || "Instantánea de falla capturada en ECU"}).`;
+    });
+
+    document.getElementById("btnMode06").addEventListener("click", async () => {
+      await sendCommand("ATSH 7DF");
+      const raw = await sendCommand("0601");
+      const box = document.getElementById("proDiagBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `<strong class="text-purple-300">Modo 06 (Pruebas Internas Misfire/Cat):</strong> <span class="mono text-slate-200">${raw}</span> — ${raw.includes("4601") ? "Contadores leídos sin umbrales críticos excedidos." : "Respuesta cruda recibida."}`;
+    });
+
+    document.getElementById("btnDiscoverCan").addEventListener("click", async () => {
+      const box = document.getElementById("proDiagBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="text-cyan-300 mono">Sondeando bus CAN (7E0–7FF / VAG / JAP)...</div>`;
+      await sendCommand("ATSP6");
+      const probeIds = ["7E0", "7E1", "7E2", "70E", "710", "712", "713", "714", "720", "726", "745", "746", "750", "760", "773", "7B0", "7B7", "7C0"];
+      const found = [];
+      for (const id of probeIds) {
+        await sendCommand(`ATSH ${id}`);
+        const res = await sendCommand("22 F1 87", 1200);
+        if (!res.includes("NODATA") && !res.includes("TIMEOUT") && !res.includes("ERROR")) {
+          found.push(id);
+        }
+      }
+      await sendCommand("ATSH 7DF");
+      box.innerHTML = `<strong class="text-cyan-300">ECUs CAN activas detectadas (${found.length}):</strong> <span class="mono text-white">${found.length ? found.join(", ") : "Ninguna respondió a 22 F1 87"}</span>`;
+      showToast(`Descubiertas ${found.length} ECUs CAN`);
+    });
+
+    document.getElementById("btnPrintReport").addEventListener("click", () => {
+      const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
+      const reportHtml = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe Inspección Carista Pro</title>
+      <style>body{font-family:system-ui,sans-serif;padding:28px;color:#0f172a;max-width:820px;margin:auto}h1{font-size:20px;margin-bottom:4px}.meta{color:#475569;font-size:13px;margin-bottom:18px}.box{border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:14px}pre{background:#f8fafc;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap}</style></head>
+      <body><h1>Informe de Inspección Vehicular · Carista Pro v6.0</h1>
+      <div class="meta">Fecha: ${new Date().toLocaleString("es-CL", { hour12: false })} | Perfil: ${p.title} | VIN: ${state.vin || "No leído"} | Odómetro: ${state.odometer.toLocaleString("es-CL")} km</div>
+      <div class="box"><strong>Batería / Alternador:</strong> ${document.getElementById("batteryHealthBadge").textContent} — ${document.getElementById("batteryHealthDesc").textContent}</div>
+      <div class="box"><strong>Revisión Técnica (I/M 0101):</strong> ${state.lastImSummary}</div>
+      <div class="box"><strong>Inyección y Mezcla:</strong> ${document.getElementById("fuelTrimBadge").textContent} | STFT: ${document.getElementById("valStft").textContent} | LTFT: ${document.getElementById("valLtft").textContent}</div>
+      <div class="box"><strong>Resultado Auto-Scan / DTCs:</strong><pre>${state.lastAutoScanReport || document.getElementById("dtcList").innerText}</pre></div>
+      <button onclick="window.print()" style="padding:10px 16px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer">Imprimir / Guardar PDF</button></body></html>`;
+      const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `informe_inspeccion_${state.vin || state.brand}.html`;
+      a.click();
+      showToast("Informe de inspección descargado");
+    });
+
+    document.getElementById("btnCalThrottle").addEventListener("click", () => runActuatorTest("Aprendizaje Cuerpo Aceleración", "7E0", "31 01 [Rutina_Mariposa_01]"));
+    document.getElementById("btnCalSas").addEventListener("click", () => runActuatorTest("Calibración Ángulo Dirección (SAS)", "712", "31 01 [Rutina_SAS_00]"));
+    document.getElementById("btnCalAbsBleed").addEventListener("click", () => runActuatorTest("Purga Electrónica ABS", "713", "31 01 [Rutina_Purga_ABS]"));
+
+    const MAZDA_BLINK_DICT = {
+      "01": "Destello 01 (Mazda 17-pin): Señal de encendido / bobina (IGF) o distribuidor",
+      "02": "Destello 02 (Mazda 17-pin): Sensor de posición del cigüeñal / distribuidor (Ne)",
+      "03": "Destello 03 (Mazda 17-pin): Sensor de posición del árbol de levas (G / CMP)",
+      "05": "Destello 05 (Mazda 17-pin): Sensor de detonación (Knock Sensor)",
+      "08": "Destello 08 (Mazda 17-pin): Sensor de flujo de aire (VAF / MAF)",
+      "09": "Destello 09 (Mazda 17-pin): Sensor de temperatura de refrigerante (ECT / TW)",
+      "10": "Destello 10 (Mazda 17-pin): Sensor de temperatura de aire de admisión (IAT)",
+      "12": "Destello 12 (Mazda 17-pin): Sensor de posición de mariposa (TPS)",
+      "14": "Destello 14 (Mazda 17-pin): Sensor de presión barométrica / MAP",
+      "15": "Destello 15 (Mazda 17-pin): Sensor de oxígeno (Lambda) — señal fija/inactiva",
+      "16": "Destello 16 (Mazda 17-pin): Sensor de posición o circuito de válvula EGR",
+      "17": "Destello 17 (Mazda 17-pin): Sistema de lazo cerrado O2 (mezcla pobre/rica persistente)",
+      "25": "Destello 25 (Mazda 17-pin): Solenoide de control de presión (PRC)",
+      "26": "Destello 26 (Mazda 17-pin): Solenoide de purga EVAP",
+      "34": "Destello 34 (Mazda 17-pin): Válvula de control de ralentí (IAC / ISC)"
+    };
+
+    document.getElementById("protocolSelect").addEventListener("change", async (e) => {
+      if (state.connected) {
+        await sendCommand(e.target.value);
+      }
+      showToast(`Protocolo cambiado a ${e.target.value}`);
+    });
+
+    document.getElementById("btnLookupDtc").addEventListener("click", () => {
+      const q = document.getElementById("manualDtcInput").value.trim().toUpperCase();
+      const resEl = document.getElementById("manualDtcResult");
+      if (!q) return;
+      resEl.classList.remove("hidden");
+      const padded = /^\d{1,2}$/.test(q) ? q.padStart(2, "0") : q;
+      if (MAZDA_BLINK_DICT[padded]) {
+        resEl.innerHTML = `<strong class="text-cyan-300">${padded}</strong> — ${MAZDA_BLINK_DICT[padded]}`;
+      } else if (DTC_DICT[q]) {
+        resEl.innerHTML = `<strong class="text-amber-300">${q}</strong> — ${DTC_DICT[q]}`;
+      } else {
+        resEl.innerHTML = `Código <strong class="text-white">${q}</strong> no encontrado en diccionario local (verifica el formato P0xxx / P1xxx o código de 2 dígitos por destellos Mazda).`;
+      }
+    });
+
+    loadGarage();
     loadPerfRuns();
     loadMaintenance();
     loadBackups();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "carista-pro-v5-1";
+const CACHE_NAME = "carista-pro-v6-2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
