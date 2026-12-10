@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carista Pro v6.2 · Catálogo Completo Multi-Marca y Modelos</title>
+  <title>Carista Pro v6.4 · Cobertura Total VIN, WMI y Guías de Reparación</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -60,7 +60,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">Carista Taos Pro</h1>
-            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v6.2</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v6.4</span>
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MQB · ULTIMATE</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
@@ -1783,7 +1783,22 @@
       for (const cmd of ["ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]) {
         await sendCommand(cmd);
       }
-      showToast("Carista conectado e inicializado");
+      await sendCommand("0100");
+      const detectedProto = await sendCommand("ATDP");
+      const firstOpt = document.getElementById("protocolSelect").options[0];
+      if (firstOpt && detectedProto && !detectedProto.includes("TIMEOUT")) {
+        firstOpt.textContent = `Auto: ${detectedProto.slice(0, 26)}`;
+      }
+      showToast(`Conectado (${detectedProto})`);
+      try {
+        let vinRaw = await sendCommand("0902", 2500);
+        let vin = decodeVinHex(vinRaw);
+        if (!vin) {
+          vinRaw = await sendCommand("22 F1 90", 2500);
+          vin = decodeVinHex(vinRaw);
+        }
+        if (vin) autoDetectVehicleByVin(vin);
+      } catch {}
       await pollTelemetry();
     }
 
@@ -2612,13 +2627,17 @@
     });
 
     document.getElementById("btnReadVin").addEventListener("click", async () => {
-      const raw = await sendCommand("0902");
-      const vin = decodeVinHex(raw);
-      if (vin) {
-        state.vin = vin;
-        renderVinDecoded(vin);
+      let raw = await sendCommand("0902");
+      let vin = decodeVinHex(raw);
+      if (!vin) {
+        raw = await sendCommand("22 F1 90");
+        vin = decodeVinHex(raw);
       }
-      document.getElementById("vinBadge").textContent = vin ? `VIN: ${vin}` : "VIN: no disponible";
+      if (vin) {
+        autoDetectVehicleByVin(vin);
+      } else {
+        document.getElementById("vinBadge").textContent = "VIN: no disponible";
+      }
       showToast(vin ? "VIN leído correctamente" : "No se pudo decodificar el VIN");
     });
 
@@ -2664,7 +2683,8 @@
         const ok = clean.includes("5902FF") || clean === "5902" || clean === "4300" || clean.includes("NODATA");
         const decoded = m.dtcCmd === "03" ? decodeDTCs(dtcRaw) : [];
         const statusText = ok ? "Sin fallas" : (decoded.length ? decoded.map(c => `${c} (${DTC_DICT[c] || "Ver manual"})`).join(", ") : dtcRaw);
-        results.push({ name: m.name, header: m.header, part: partRaw.slice(0, 26), status: statusText, clean: ok });
+        const firstCode = decoded.length ? decoded[0] : "";
+        results.push({ name: m.name, header: m.header, part: partRaw.slice(0, 26), status: statusText, clean: ok, firstCode });
       }
       await sendCommand("ATSH 7DF");
 
@@ -2674,7 +2694,8 @@
             <span class="font-semibold text-slate-200 truncate">${r.name}</span>
             <span class="px-2 py-0.5 rounded-md text-[11px] mono shrink-0 ${r.clean ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}">${r.status}</span>
           </div>
-          <div class="text-[10px] text-slate-500 mono truncate">CAN ${r.header} · ID: ${r.part}</div>
+          <div class="text-[10px] text-slate-500 mono truncate">CAN ${r.header || "OBD2"} · ID: ${r.part}</div>
+          ${!r.clean && r.firstCode ? getDtcStepsHtml(r.firstCode) : ""}
         </div>
       `).join("");
 
@@ -2732,7 +2753,7 @@
       } else {
         document.getElementById("dtcList").innerHTML = codes.map(c => {
           const desc = DTC_DICT[c] || "Código específico del fabricante (consultar manual VAG)";
-          return `<div class="py-1 border-b border-slate-800/60 last:border-0"><strong class="text-amber-300">${c}</strong> — ${desc}</div>`;
+          return `<div class="py-1.5 border-b border-slate-800/60 last:border-0"><strong class="text-amber-300">${c}</strong> — ${desc}${getDtcStepsHtml(c)}</div>`;
         }).join("");
       }
     });
@@ -2910,7 +2931,7 @@
       if (!m) return;
       document.getElementById("vehicleTitle").textContent = m.name;
       if (m.mass) document.getElementById("dynoMassInput").value = m.mass;
-      if (m.proto) document.getElementById("protocolSelect").value = m.proto;
+      // Mantener protocolo automático (ATSP0) por defecto; el usuario puede forzarlo manualmente si lo desea.
       if (typeof m.sfd2 === "boolean") {
         state.platform = m.sfd2 ? "mqb_evo" : "mqb";
         document.getElementById("vwPlatform").value = state.platform;
@@ -3066,6 +3087,187 @@
       const savedBrand = localStorage.getItem(BRAND_STORAGE_KEY);
       applyBrandProfile(savedBrand && BRAND_PROFILES[savedBrand] ? savedBrand : "vag");
     } catch { applyBrandProfile("vag"); }
+    const DTC_REPAIR_GUIDE = {
+      "P0087": [
+        "1. Revisa y cambia el filtro de combustible / diésel (causa más común y económica).",
+        "2. Verifica ausencia de aire en líneas o bomba cebadora y revisa el conector del sensor FRP.",
+        "3. Prueba la válvula reguladora de succión (SCV) o bomba de alta presión Common Rail."
+      ],
+      "P0089": [
+        "1. Limpia o revisa el conector eléctrico de la válvula reguladora SCV en la bomba de inyección.",
+        "2. Reemplaza el filtro de diésel y verifica presión de transferencia.",
+        "3. Cambia la válvula SCV (muy común en Mazda BT-50 / Ford Ranger 2.5–3.0)."
+      ],
+      "P0299": [
+        "1. Inspecciona mangueras de intercooler, abrazaderas e intercooler buscando fugas de aire/aceite.",
+        "2. Revisa la válvula de descarga (wastegate / N75 / diverter) por rotura de diafragma.",
+        "3. Comprueba juego axial del eje del turbocompresor."
+      ],
+      "P0171": [
+        "1. Busca mangueras de vacío sueltas o agrietadas en la admisión (fuga de aire post-MAF).",
+        "2. Limpia el sensor MAF con limpiador específico sin residuo.",
+        "3. Verifica presión de bomba de combustible e inyectores."
+      ],
+      "P0300": [
+        "1. Revisa el estado y separación de las bujías.",
+        "2. Intercambia bobinas de encendido para ver si el fallo se mueve de cilindro.",
+        "3. Verifica presión de combustible, inyectores y compresión."
+      ],
+      "P0400": [
+        "1. Revisa mangueras de vacío y conector eléctrico de la válvula EGR.",
+        "2. Limpia la válvula EGR y conductos obstruidos por hollín/carbonilla.",
+        "3. Prueba el sensor de posición de EGR o actuador."
+      ],
+      "P0420": [
+        "1. Verifica que no haya fugas en el escape antes o cerca del catalizador.",
+        "2. Comprueba en vivo la lectura de la sonda O2 trasera (0114) vs delantera.",
+        "3. Evalúa reemplazo del convertidor catalítico si la mezcla (STFT/LTFT) está correcta."
+      ],
+      "P2002": [
+        "1. Realiza un recorrido sostenido en carretera (2.500+ RPM por 20 min) para regeneración.",
+        "2. Revisa mangueras del sensor de presión diferencial del DPF (suelen quemarse o taparse).",
+        "3. Evalúa limpieza profesional del DPF o nivel de ceniza."
+      ],
+      "P0101": [
+        "1. Revisa si el filtro de aire está tapado o la caja de aire mal cerrada.",
+        "2. Limpia el sensor MAF con spray limpiador de MAF (nunca uses limpiacarburadores).",
+        "3. Busca fugas de aire entre el MAF y el cuerpo de aceleración."
+      ],
+      "P0128": [
+        "1. Verifica nivel de refrigerante en el depósito de expansión.",
+        "2. Revisa si el sensor de temperatura (ECT) marca valores coherentes en frío.",
+        "3. Termostato pegado abierto (muy común cuando el motor tarda en llegar a 90 °C)."
+      ],
+      "P0134": [
+        "1. Revisa el conector y cableado del sensor de oxígeno (O2) buscando cables quemados o sulfatados.",
+        "2. Verifica el fusible del calefactor de sonda lambda.",
+        "3. Evalúa reemplazo de la sonda O2 afectada."
+      ],
+      "P0172": [
+        "1. Revisa filtro de aire obstruido o sensor MAF sucio.",
+        "2. Comprueba presión excesiva de combustible o regulador dañado.",
+        "3. Revisa inyectores goteando o válvula EVAP pegada abierta."
+      ],
+      "P0335": [
+        "1. Inspecciona conector y cableado del sensor de cigüeñal (CKP) / árbol de levas (CMP).",
+        "2. Verifica carga de batería y puesta a tierra del motor.",
+        "3. Revisa el sensor CKP/CMP o rueda fónica."
+      ],
+      "P0380": [
+        "1. Mide continuidad/resistencia de cada bujía incandescente (Diésel).",
+        "2. Revisa fusible principal y relé/módulo de precalentadores.",
+        "3. Reemplaza las bujías incandescentes defectuosas."
+      ],
+      "P0441": [
+        "1. Asegúrate de que la tapa del estanque de combustible cierre herméticamente.",
+        "2. Revisa mangueras del canister EVAP por grietas o desconexión.",
+        "3. Prueba la válvula solenoide de purga EVAP (N80)."
+      ],
+      "P0700": [
+        "1. Realiza un Auto-Scan al módulo de Transmisión (TCM) para leer el código exacto de la caja.",
+        "2. Revisa nivel y estado del fluido ATF/CVT/DSG.",
+        "3. Verifica conectores del ramal de la transmisión y sensores de velocidad (P0715/P0720)."
+      ],
+      "P0868": [
+        "1. Verifica nivel y degradación del fluido CVT (NS-2 / NS-3).",
+        "2. Revisa enfriador de aceite CVT y filtros de línea.",
+        "3. Inspecciona bomba de aceite CVT / cuerpo de válvulas (común en cajas Jatco)."
+      ],
+      "P1260": [
+        "1. Prueba con la segunda llave original del vehículo (transponder PATS).",
+        "2. Verifica voltaje de batería (>12.4 V) y antena lectora en la chapa de contacto.",
+        "3. Revisa sincronización de inmovilizador."
+      ]
+    };
+
+    function getDtcStepsHtml(code) {
+      const baseCode = (code || "").toUpperCase();
+      let steps = DTC_REPAIR_GUIDE[baseCode];
+      if (!steps) {
+        if (baseCode.startsWith("P030")) steps = DTC_REPAIR_GUIDE["P0300"];
+        else if (baseCode.startsWith("P040")) steps = DTC_REPAIR_GUIDE["P0400"];
+        else if (baseCode.startsWith("P010")) steps = DTC_REPAIR_GUIDE["P0101"];
+        else if (baseCode.startsWith("P013") || baseCode.startsWith("P014")) steps = DTC_REPAIR_GUIDE["P0134"];
+        else if (baseCode.startsWith("P033") || baseCode.startsWith("P034")) steps = DTC_REPAIR_GUIDE["P0335"];
+        else if (baseCode.startsWith("P044") || baseCode.startsWith("P045")) steps = DTC_REPAIR_GUIDE["P0441"];
+        else if (baseCode.startsWith("P07") || baseCode.startsWith("P08") || baseCode.startsWith("P17")) steps = DTC_REPAIR_GUIDE["P0700"];
+        else if (baseCode.startsWith("P200") || baseCode.startsWith("P245")) steps = DTC_REPAIR_GUIDE["P2002"];
+        else if (baseCode.startsWith("C0")) {
+          steps = [
+            "1. Inspecciona sensores de velocidad de rueda (ABS), cableado y anillos relatores.",
+            "2. Verifica nivel de líquido de frenos y voltaje de batería.",
+            "3. Revisa fusibles del módulo ABS/ESP y realiza purga/calibración si aplica."
+          ];
+        } else if (baseCode.startsWith("B0")) {
+          steps = [
+            "1. Nunca manipules conectores de Airbag (SRS) con la batería conectada.",
+            "2. Revisa conectores bajo los asientos delanteros (causa muy común de luz SRS).",
+            "3. Verifica cinta reloj del volante (clockspring) y fusibles de carrocería."
+          ];
+        } else if (baseCode.startsWith("U0")) {
+          steps = [
+            "1. Verifica el voltaje de la batería (>12.4V) y bornes limpios/ajustados.",
+            "2. Revisa fusibles del módulo afectado y conector OBD2.",
+            "3. Borra el código y verifica si vuelve tras un ciclo de encendido."
+          ];
+        } else {
+          steps = [
+            "1. Revisa visualmente conectores, cables y fusibles asociados al sensor/sistema.",
+            "2. Verifica datos en vivo relacionados (temperatura, voltaje, trims o presión).",
+            "3. Borra la falla y realiza prueba de ruta para confirmar si es activa o esporádica."
+          ];
+        }
+      }
+      return `<details class="mt-1.5 text-[11px] text-slate-300 bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800"><summary class="cursor-pointer font-semibold text-cyan-300 select-none">¿Qué revisar primero?</summary><ul class="mt-1 space-y-0.5 text-slate-400">${steps.map(s => `<li>${s}</li>`).join("")}</ul></details>`;
+    }
+
+    function autoDetectVehicleByVin(vin) {
+      if (!vin || vin.length < 6) return;
+      state.vin = vin;
+      document.getElementById("vinBadge").textContent = `VIN: ${vin}`;
+      renderVinDecoded(vin);
+
+      // 1. Check if VIN already exists in Garage
+      const gIdx = state.garage.findIndex(g => g.vin && g.vin.toUpperCase() === vin.toUpperCase());
+      if (gIdx !== -1) {
+        document.getElementById("garageSelect").value = String(gIdx);
+        const g = state.garage[gIdx];
+        applyBrandProfile(g.brand);
+        state.odometer = g.odometer || state.odometer;
+        document.getElementById("odometerInput").value = state.odometer;
+        document.getElementById("dynoMassInput").value = g.mass || 1420;
+        saveMaintenance();
+        showToast(`Auto reconocido del Garaje: ${g.label}`);
+        return;
+      }
+
+      // 2. Otherwise map WMI prefix to Brand Profile
+      const wmi3 = vin.slice(0, 3).toUpperCase();
+      const wmi2 = vin.slice(0, 2).toUpperCase();
+      const wmiBrand = {
+        "3VW": "vag", "8AW": "vag", "WVW": "vag", "WAU": "vag", "VSS": "vag", "TMB": "vag",
+        "JM1": "mazda", "JMZ": "mazda", "MM7": "mazda", "PE2": "mazda", "3MZ": "mazda",
+        "JTD": "toyota", "JTE": "toyota", "8AJ": "toyota", "MR0": "toyota", "SB1": "toyota",
+        "JN1": "nissan", "3N1": "nissan", "8AN": "nissan", "SJN": "nissan",
+        "JHM": "honda", "1HG": "honda", "2HG": "honda", "3HG": "honda",
+        "JF1": "subaru", "JF2": "subaru",
+        "JS2": "suzuki", "JSA": "suzuki", "MA3": "suzuki", "JA3": "suzuki", "MMT": "suzuki",
+        "1G1": "gm", "3G1": "gm", "8AG": "gm", "KL1": "gm", "9BG": "gm",
+        "KMH": "hyundai", "KNA": "hyundai", "KND": "hyundai", "9BH": "hyundai",
+        "1FA": "ford", "1FT": "ford", "3FA": "ford", "8AF": "ford", "WF0": "ford",
+        "VF3": "euro", "VF7": "euro", "VF1": "euro", "ZFA": "euro", "8AP": "euro",
+        "LSJ": "china", "LVV": "china", "LGW": "china", "LS5": "china", "LZW": "china", "L6T": "china", "LVG": "toyota",
+        "9BW": "vag", "MM8": "mazda", "MM0": "mazda", "9BR": "toyota", "93H": "honda",
+        "9BG": "gm", "8AD": "euro", "8BC": "euro", "93Y": "euro", "9BD": "euro", "9BF": "ford",
+        "8A1": "euro", "6FP": "ford", "MNB": "ford", "MPB": "ford"
+      };
+      const detected = wmiBrand[wmi3] || (wmi2 === "JT" ? "toyota" : (wmi2 === "JM" ? "mazda" : (wmi2 === "JN" ? "nissan" : null)));
+      if (detected && BRAND_PROFILES[detected]) {
+        applyBrandProfile(detected);
+        showToast(`Marca auto-detectada por VIN: ${BRAND_PROFILES[detected].title}`);
+      }
+    }
+
     function renderVinDecoded(vin) {
       const el = document.getElementById("vinDecodedInfo");
       if (!vin || vin.length < 10) { el.classList.add("hidden"); return; }
@@ -3185,7 +3387,7 @@
       const hexCode = raw.slice(idx + 6, idx + 10);
       const prefixes = { "0": "P0", "1": "P1", "2": "P2", "3": "P3" };
       const dtc = hexCode === "0000" ? "Sin DTC congelado" : ((prefixes[hexCode[0]] || "P0") + hexCode.slice(1));
-      box.innerHTML = `<strong class="text-amber-300">Freeze Frame (Modo 02):</strong> Código disparador <span class="mono text-white">${dtc}</span> (${DTC_DICT[dtc] || "Instantánea de falla capturada en ECU"}).`;
+      box.innerHTML = `<strong class="text-amber-300">Freeze Frame (Modo 02):</strong> Código disparador <span class="mono text-white">${dtc}</span> (${DTC_DICT[dtc] || "Instantánea de falla capturada en ECU"}).${hexCode !== "0000" ? getDtcStepsHtml(dtc) : ""}`;
     });
 
     document.getElementById("btnMode06").addEventListener("click", async () => {
@@ -3272,7 +3474,7 @@
       if (MAZDA_BLINK_DICT[padded]) {
         resEl.innerHTML = `<strong class="text-cyan-300">${padded}</strong> — ${MAZDA_BLINK_DICT[padded]}`;
       } else if (DTC_DICT[q]) {
-        resEl.innerHTML = `<strong class="text-amber-300">${q}</strong> — ${DTC_DICT[q]}`;
+        resEl.innerHTML = `<strong class="text-amber-300">${q}</strong> — ${DTC_DICT[q]}${getDtcStepsHtml(q)}`;
       } else {
         resEl.innerHTML = `Código <strong class="text-white">${q}</strong> no encontrado en diccionario local (verifica el formato P0xxx / P1xxx o código de 2 dígitos por destellos Mazda).`;
       }
