@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>OBD Studio Pro v7.2 · K-Line ISO 9141/KWP, UDS VW, OBDeleven y Multi-Marca</title>
+  <title>OBD Studio Pro v7.3 · K-Line ISO 9141/KWP, UDS VW, OBDeleven y Multi-Marca</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -46,7 +46,6 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 sm:pb-6">
 
@@ -60,7 +59,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">OBD Studio Pro</h1>
-            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v7.2</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v7.3</span>
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MULTI-MARCA · PRO</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
@@ -198,7 +197,11 @@
         <button id="btnReadVin" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40 transition">
           Leer VIN
         </button>
+        <button id="btnTestLegacy" disabled class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 disabled:opacity-40 transition" title="Prueba automática K-Line / ISO 9141 / KWP / J1850 para Mazda 323 y autos antiguos">
+          Probar K-Line
+        </button>
       </div>
+      <div id="legacyTestResult" class="hidden mt-3 p-3 rounded-xl border text-xs space-y-1.5"></div>
     </div>
 
     <!-- Guided Onboarding Card -->
@@ -1251,6 +1254,8 @@
 
     const MAINT_STORAGE_KEY = "carista_taos_maint_v1";
 
+    // External manifest.json & sw.js used in PWA pack
+
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1593,7 +1598,7 @@
 
       [
         "btnAutoPoll", "btnReadOnce", "btnReadDtc", "btnClearDtc",
-        "btnScanAllModules", "btnSendConsole", "btnReadVin",
+        "btnScanAllModules", "btnSendConsole", "btnReadVin", "btnTestLegacy",
         "btnKeepAlive", "btnSecurityAccess", "btnApplyLc",
         "btnRecordCsv", "btnFullBackup", "btnArmPerf",
         "btnEpbOpen", "btnEpbClose", "btnServiceRead", "btnServiceReset", "btnActFan", "btnActLights", "btnActCluster", "btnActStop", "btnReadiness", "btnFreezeFrame", "btnMode06", "btnDiscoverCan", "btnCalThrottle", "btnCalSas", "btnCalAbsBleed", "btnModReadInfo", "btnModReadDtc", "btnModClearDtc", "btnModReadLc", "btnModReadAdapt", "btnModWriteAdapt"
@@ -2788,6 +2793,82 @@
         document.getElementById("vinBadge").textContent = "VIN: no disponible";
       }
       showToast(vin ? "VIN leído correctamente" : "No se pudo decodificar el VIN");
+    });
+
+    document.getElementById("btnTestLegacy").addEventListener("click", async () => {
+      const btn = document.getElementById("btnTestLegacy");
+      const box = document.getElementById("legacyTestResult");
+      if (!btn || !box) return;
+      btn.disabled = true;
+      btn.textContent = "Probando...";
+      box.className = "mt-3 p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-200 text-xs space-y-1.5";
+      box.innerHTML = '<div class="font-semibold text-cyan-300">Probando comunicación con ECU antigua (ISO 9141-2 / KWP / J1850)...</div><div class="text-slate-400">Asegúrate de tener el contacto en ON (sin dar arranque).</div>';
+
+      const prevProto = document.getElementById("protocolSelect").value || "ATSP0";
+      let batt = "--";
+      try {
+        batt = (await sendCommand("ATRV", 2500)).trim();
+      } catch {}
+
+      const legacyProtocols = [
+        { cmd: "ATSP3", name: "ISO 9141-2 (Mazda 323)" },
+        { cmd: "ATSP4", name: "KWP2000 5-Baud" },
+        { cmd: "ATSP5", name: "KWP2000 Fast (BT-50)" },
+        { cmd: "ATSP1", name: "J1850 PWM" }
+      ];
+
+      const logs = [];
+      let matched = null;
+
+      for (const p of legacyProtocols) {
+        box.innerHTML = `<div class="font-semibold text-cyan-300">Probando ${p.name} (${p.cmd})...</div><div class="text-slate-400">Batería detectada: ${batt}</div>`;
+        try {
+          await sendCommand(p.cmd, 2500);
+          const raw = await sendCommand("0100", 5500);
+          const clean = (raw || "").replace(/\s+/g, "").toUpperCase();
+          logs.push({ name: p.name, cmd: p.cmd, raw: (raw || "Sin respuesta").trim() });
+          if (clean.includes("4100")) {
+            matched = p;
+            break;
+          }
+        } catch (err) {
+          logs.push({ name: p.name, cmd: p.cmd, raw: err.message || "Error" });
+        }
+      }
+
+      if (matched) {
+        document.getElementById("protocolSelect").value = matched.cmd;
+        state.isCanProtocol = false;
+        box.className = "mt-3 p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 text-xs space-y-1.5";
+        box.innerHTML = `
+          <div class="font-bold text-emerald-300">✅ ¡ECU respondió en ${matched.name} (${matched.cmd})!</div>
+          <div>Protocolo fijado automáticamente. Batería: <b>${batt}</b>. En autos 2002 es normal que no lea el VIN, pero ya debería leer RPM, temperatura y fallas.</div>
+          <div class="text-[11px] text-emerald-200/80 font-mono">Respuesta 0100: ${logs[logs.length - 1].raw}</div>
+        `;
+        showToast(`Conectado por ${matched.name}`);
+        try { await pollTelemetry(); } catch {}
+      } else {
+        try {
+          await sendCommand(prevProto, 2500);
+          state.isCanProtocol = (prevProto === "ATSP6" || prevProto === "ATSP0");
+        } catch {}
+        box.className = "mt-3 p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-100 text-xs space-y-1.5";
+        const detailRows = logs.map(l => `<div><span class="font-mono text-amber-300">${l.cmd}</span> (${l.name}): <span class="font-mono text-slate-300">${l.raw}</span></div>`).join("");
+        box.innerHTML = `
+          <div class="font-bold text-amber-300">⚠️ Solo lee batería (${batt}) — la ECU no respondió</div>
+          <div class="text-slate-200">El adaptador tiene energía pero ningún protocolo antiguo recibió respuesta de la ECU:</div>
+          <div class="p-2 rounded-lg bg-slate-950/60 border border-slate-800 space-y-0.5 text-[11px]">${detailRows}</div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-amber-100/90">
+            <li><b>Cable 17-pin:</b> confirma que el hueco <b>KLN/MEN</b> del auto tenga pin y que llegue al Pin 7 del OBD2.</li>
+            <li><b>Adaptador Carista:</b> varios Carista BLE no soportan pulso lento 5-baud (ISO 9141-2).</li>
+            <li><b>Plan B inmediato:</b> puentea <b>TEN + GND</b> en la caja de 17 pines e ingresa los destellos en el <b>Traductor de Averías</b> (pestaña Servicio).</li>
+          </ul>
+        `;
+        showToast("Sin respuesta K-Line de la ECU");
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Probar K-Line";
     });
 
     document.getElementById("btnReadOnce").addEventListener("click", pollTelemetry);
