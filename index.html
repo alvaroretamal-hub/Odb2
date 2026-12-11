@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>OBD Studio Pro v7.1 · UDS Aceite/Temp VW, Unidades OBDeleven y Multi-Marca</title>
+  <title>OBD Studio Pro v7.2 · K-Line ISO 9141/KWP, UDS VW, OBDeleven y Multi-Marca</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -60,7 +60,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">OBD Studio Pro</h1>
-            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v7.1</span>
+            <span id="appVersionBadge" class="inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">v7.2</span>
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">MULTI-MARCA · PRO</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs mt-0.5">
@@ -191,6 +191,7 @@
           <option value="ATSP0">Protocolo: Auto (ATSP0)</option>
           <option value="ATSP6">CAN 11-bit (ATSP6)</option>
           <option value="ATSP3">ISO 9141-2 (ATSP3 · 323)</option>
+          <option value="ATSP4">KWP2000 5-Baud (ATSP4 · Legacy)</option>
           <option value="ATSP5">KWP2000 Fast (ATSP5 · BT-50)</option>
           <option value="ATSP1">J1850 PWM (ATSP1 · Ford)</option>
         </select>
@@ -1333,7 +1334,7 @@
       perfTimer: null,
       perfState: "idle", // idle | armed | running
       perfStartMs: 0,
-      perfPeakBoost: 0, perfPeakHp: 0, perfPeakNm: 0, perfPrevSpd: 0, perfPrevMs: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '', lastImSummary: 'Sin lectura', garage: [], selectedModule: null, moduleStates: {}, changeLog: [], vwOilMethod: null,
+      perfPeakBoost: 0, perfPeakHp: 0, perfPeakNm: 0, perfPrevSpd: 0, perfPrevMs: 0, brand: 'vag', perfRuns: [], perfSamples: [], lastAutoScanReport: '', lastImSummary: 'Sin lectura', garage: [], selectedModule: null, moduleStates: {}, changeLog: [], vwOilMethod: null, isCanProtocol: true,
       perfHit60: false,
       recordingCsv: false,
       csvRows: [],
@@ -1871,6 +1872,7 @@
       }
       await sendCommand("0100");
       const detectedProto = await sendCommand("ATDP");
+      state.isCanProtocol = !/9141|14230|KWP|J1850/i.test(detectedProto || "");
       const firstOpt = document.getElementById("protocolSelect").options[0];
       if (firstOpt && detectedProto && !detectedProto.includes("TIMEOUT")) {
         firstOpt.textContent = `Auto: ${detectedProto.slice(0, 26)}`;
@@ -1920,7 +1922,7 @@
     async function pollTelemetry() {
       if (!state.connected) return;
       try {
-        if (!state.demoMode) await sendCommand("ATSH 7DF");
+        if (!state.demoMode && state.isCanProtocol) if (state.isCanProtocol) await sendCommand("ATSH 7DF");
         const voltStr = await sendCommand("ATRV");
         const voltClean = voltStr.includes("V") ? voltStr : `${voltStr} V`;
         document.getElementById("valVolt").textContent = voltClean;
@@ -1982,7 +1984,7 @@
               }
             }
           } finally {
-            await sendCommand("ATSH 7DF");
+            if (state.isCanProtocol) await sendCommand("ATSH 7DF");
           }
         }
         if (idxTmp !== -1 && tmpRaw.length >= idxTmp + 6) {
@@ -2054,7 +2056,7 @@
               document.getElementById("badgeOilTemp").textContent = "UDS N/D";
             }
           } finally {
-            await sendCommand("ATSH 7DF");
+            if (state.isCanProtocol) await sendCommand("ATSH 7DF");
           }
         } else if (oilTempVal === null && unsupportedPids.has("015C") && state.brand !== "vag") {
           document.getElementById("badgeOilTemp").textContent = "N/D";
@@ -2079,7 +2081,7 @@
           try {
             if (!state.demoMode) await sendCommand("ATSH 7E1");
             const trRaw = (await sendCommand("22 10 12")).replace(/\s+/g, "");
-            if (!state.demoMode) await sendCommand("ATSH 7DF");
+            if (!state.demoMode && state.isCanProtocol) if (state.isCanProtocol) await sendCommand("ATSH 7DF");
             const idxTr = trRaw.indexOf("621012");
             if (idxTr !== -1 && trRaw.length >= idxTr + 10) {
               transTempVal = parseInt(trRaw.slice(idxTr + 8, idxTr + 10), 16);
@@ -2834,7 +2836,7 @@
         state.moduleStates[m.header || m.name] = ok ? "ok" : "fault";
         results.push({ name: m.name, header: m.header, part: partRaw.slice(0, 26), status: statusText, clean: ok, firstCode });
       }
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
 
       grid.innerHTML = results.map(r => `
         <div class="flex flex-col gap-1 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
@@ -2894,7 +2896,7 @@
       const p = BRAND_PROFILES[state.brand] || BRAND_PROFILES.vag;
       const proto = document.getElementById("protocolSelect").value || "ATSP0";
       await sendCommand(proto);
-      if (!p.isLegacy && proto === "ATSP6") await sendCommand("ATSH 7DF");
+      if (!p.isLegacy && proto === "ATSP6") if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       const raw = await sendCommand("03");
       const codes = decodeDTCs(raw);
       if (!codes.length) {
@@ -3227,7 +3229,7 @@
     document.getElementById("btnActLights").addEventListener("click", () => runActuatorTest("Destello Luces", "70E", "2F [DID_Luces] 03 01"));
     document.getElementById("btnActCluster").addEventListener("click", () => runActuatorTest("Test de Agujas", "714", "2F [DID_Agujas] 03 01"));
     document.getElementById("btnActStop").addEventListener("click", async () => {
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       await sendCommand("3E 00");
       document.getElementById("actuatorStatus").textContent = "Estado: Actuadores detenidos (Return Control).";
       showToast("Actuadores detenidos");
@@ -3487,7 +3489,7 @@
     });
 
     document.getElementById("btnReadiness").addEventListener("click", async () => {
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       const raw = (await sendCommand("0101")).replace(/\s+/g, "");
       const idx = raw.indexOf("4101");
       const box = document.getElementById("proDiagBox");
@@ -3525,7 +3527,7 @@
     });
 
     document.getElementById("btnFreezeFrame").addEventListener("click", async () => {
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       const raw = (await sendCommand("020200")).replace(/\s+/g, "");
       const box = document.getElementById("proDiagBox");
       box.classList.remove("hidden");
@@ -3541,7 +3543,7 @@
     });
 
     document.getElementById("btnMode06").addEventListener("click", async () => {
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       const raw = await sendCommand("0601");
       const box = document.getElementById("proDiagBox");
       box.classList.remove("hidden");
@@ -3562,7 +3564,7 @@
           found.push(id);
         }
       }
-      await sendCommand("ATSH 7DF");
+      if (state.isCanProtocol) await sendCommand("ATSH 7DF");
       box.innerHTML = `<strong class="text-cyan-300">ECUs CAN activas detectadas (${found.length}):</strong> <span class="mono text-white">${found.length ? found.join(", ") : "Ninguna respondió a 22 F1 87"}</span>`;
       showToast(`Descubiertas ${found.length} ECUs CAN`);
     });
@@ -3609,8 +3611,14 @@
     };
 
     document.getElementById("protocolSelect").addEventListener("change", async (e) => {
+      const val = e.target.value;
+      state.isCanProtocol = (val === "ATSP6" || val === "ATSP0");
       if (state.connected) {
-        await sendCommand(e.target.value);
+        await sendCommand(val);
+        if (val === "ATSP0") {
+          const dp = await sendCommand("ATDP");
+          state.isCanProtocol = !/9141|14230|KWP|J1850/i.test(dp || "");
+        }
       }
       showToast(`Protocolo cambiado a ${e.target.value}`);
     });
